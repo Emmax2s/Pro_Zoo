@@ -21,6 +21,14 @@ import motor_rag
 import motor_mysql           
 import enrutador_semantico   
 
+# ==============================================================================
+# SELECTOR RÁPIDO DE MODELO OLLAMA PARA PRUEBAS LOCALES (descomentar SOLO una)
+# Nota: En producción manda la variable OLLAMA_MODEL definida en chatbot/.env
+# ==============================================================================
+MODELO_OLLAMA_LOCAL = "qwen2.5:14b"     # Pruebas locales: máxima precisión RAG y mínimo riesgo de alucinación
+# MODELO_OLLAMA_LOCAL = "llama3.1:8b"   # Respaldo local rápido (arquitectura base 8B)
+# MODELO_OLLAMA_LOCAL = "llama3.2:3b"   # Perfil ligero para VM de 8 GB RAM sin GPU
+
 # Directorios base y persistencia
 DIR_BASE = os.path.dirname(os.path.abspath(__file__))
 DIR_ASSETS = os.path.join(DIR_BASE, "assets")
@@ -652,8 +660,82 @@ async def generar_audio_hibrido(texto, nombre_archivo, idioma='es'):
         except Exception as gtts_error:
             print(f"[ERROR] Ambos motores en la nube fallaron. Detalle: {gtts_error}")
 
+def sanitizar_metalenguaje(texto, idioma='es'):
+    """Elimina o reemplaza menciones meta-lingüísticas internas sobre fragmentos, textos o contextos."""
+    if not texto:
+        return ""
+    t = texto.strip()
+
+    # 1. Negaciones sobre el fragmento/documento completo sin hechos positivos adicionales
+    if re.search(
+        r'\b(?:el|este)\s+(?:fragmento|texto|contexto|documento)(?:\s+oficial)?(?:\s+proporcionado)?\s+'
+        r'no\s+(?:contiene|menciona|especifica|proporciona|incluye|cuenta\s+con|brinda|da|indica|cuantifica)\b',
+        t,
+        flags=re.IGNORECASE,
+    ):
+        if not re.search(r'\b(?:pero\s+s[ií]|sin\s+embargo|aunque)\b', t, flags=re.IGNORECASE):
+            return "Lo siento, en mis registros oficiales del ZooMAT no cuento con información específica sobre ese dato."
+
+    if re.search(
+        r'\b(?:the|this)\s+(?:provided\s+)?(?:fragment|text|context|document)\s+'
+        r'does\s+not\s+(?:contain|mention|provide|include|give|state|specify)\b',
+        t,
+        flags=re.IGNORECASE,
+    ):
+        if not re.search(r'\b(?:but|however)\b', t, flags=re.IGNORECASE):
+            return "I apologize, in my official ZooMAT records I do not have specific information regarding that fact."
+
+    # 2. Reemplazos gramaticales de frases meta-lingüísticas preservando mayúscula inicial
+    reemplazos_es = [
+        (r'\b(?:seg[uú]n|de\s+acuerdo\s+con)\s+(?:el\s+(?:fragmento|texto|contexto|documento)(?:\s+oficial)?(?:\s+proporcionado)?|la\s+informaci[oó]n\s+proporcionada)\b',
+         'según los registros oficiales del ZooMAT'),
+        (r'\ben\s+(?:el\s+(?:fragmento|texto|contexto|documento)(?:\s+oficial)?(?:\s+proporcionado)?|la\s+informaci[oó]n\s+proporcionada)\b',
+         'en los registros oficiales del ZooMAT'),
+        (r'\bdel\s+(?:fragmento|texto|contexto|documento)(?:\s+oficial)?(?:\s+proporcionado)?\b',
+         'de los registros oficiales del ZooMAT'),
+        (r'\bde\s+la\s+informaci[oó]n\s+proporcionada\b',
+         'de los registros oficiales del ZooMAT'),
+        (r'\b(?:el|este)\s+(?:fragmento|texto|contexto|documento)(?:\s+oficial)?\s+proporcionado\b',
+         'los registros oficiales del ZooMAT'),
+        (r'\b(?:fragmento|texto|contexto|documento)\s+proporcionado\b',
+         'los registros oficiales del ZooMAT'),
+        (r'\bla\s+informaci[oó]n\s+proporcionada\b',
+         'los registros oficiales del ZooMAT'),
+    ]
+
+    reemplazos_en = [
+        (r'\b(?:according\s+to|based\s+on)\s+the\s+(?:provided\s+)?(?:fragment|text|context|document|information)\b',
+         'according to the official ZooMAT records'),
+        (r'\bin\s+the\s+(?:provided\s+)?(?:fragment|text|context|document|information)\b',
+         'in the official ZooMAT records'),
+        (r'\bof\s+the\s+(?:provided\s+)?(?:fragment|text|context|document|information)\b',
+         'of the official ZooMAT records'),
+        (r'\bthe\s+provided\s+(?:fragment|text|context|document|information)\b',
+         'the official ZooMAT records'),
+        (r'\bprovided\s+(?:fragment|text|context|document)\b',
+         'official ZooMAT records'),
+    ]
+
+    def _aplicar_reemplazo(patron, reemplazo, cadena):
+        def _repl(match):
+            orig = match.group(0)
+            if orig and orig[0].isupper():
+                return reemplazo[0].upper() + reemplazo[1:]
+            return reemplazo
+        return re.sub(patron, _repl, cadena, flags=re.IGNORECASE)
+
+    lista_reemplazos = (reemplazos_en + reemplazos_es) if idioma == 'en' else (reemplazos_es + reemplazos_en)
+    for patron, reemplazo in lista_reemplazos:
+        t = _aplicar_reemplazo(patron, reemplazo, t)
+
+    t = re.sub(r'\b(en|de|según)\s+\1\b', r'\1', t, flags=re.IGNORECASE)
+    t = re.sub(r'\s+([,\.])', r'\1', t)
+    t = re.sub(r'\s{2,}', ' ', t).strip()
+    return t
+
+
 def preguntar_a_llama(prompt_usuario, instrucciones_sistema=""):
-    """Envía la consulta a Llama 3.1 y limpia cualquier formato o razonamiento residual con reintentos."""
+    """Envía la consulta a Ollama y limpia cualquier formato, meta-lenguaje o razonamiento residual con reintentos."""
     es_ingles = "virtual guide" in (instrucciones_sistema or "").lower() or "in english" in (instrucciones_sistema or "").lower()
     if not es_ingles:
         candado_es = "RESPONDE ESTRICTA Y ÚNICAMENTE EN ESPAÑOL. Está prohibido responder en inglés cuando el idioma solicitado es español."
@@ -662,15 +744,15 @@ def preguntar_a_llama(prompt_usuario, instrucciones_sistema=""):
 
     ollama_host = os.getenv("OLLAMA_HOST", "localhost")
     ollama_port = os.getenv("OLLAMA_PORT", "11434")
-    modelo = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
+    modelo = os.getenv("OLLAMA_MODEL", "").strip() or MODELO_OLLAMA_LOCAL
     try:
         num_ctx = int(os.getenv("OLLAMA_NUM_CTX", "4096"))
     except (ValueError, TypeError):
         num_ctx = 4096
     try:
-        ollama_timeout = int(os.getenv("OLLAMA_TIMEOUT", "120"))
+        ollama_timeout = int(os.getenv("OLLAMA_TIMEOUT", "150"))
     except (ValueError, TypeError):
-        ollama_timeout = 120
+        ollama_timeout = 150
     url = f"http://{ollama_host}:{ollama_port}/api/generate" 
     payload = {
         "model": modelo,
@@ -722,21 +804,12 @@ def preguntar_a_llama(prompt_usuario, instrucciones_sistema=""):
                 texto_sin_conector = re.sub(r'^(?:Sin embargo|No obstante|Pero|Aunque|However|Nevertheless),?\s*', '', texto_respuesta, flags=re.IGNORECASE).strip()
                 if texto_sin_conector:
                     texto_respuesta = texto_sin_conector[0].upper() + texto_sin_conector[1:]
-                # Limpieza de meta-lenguaje sobre "fragmento" / "fragment"
-                oraciones_sin_meta = [
-                    o.strip() for o in re.split(r'(?<!\d)\.(?!\d)\s+', texto_respuesta)
-                    if o.strip() and not re.search(r'\b(?:en\s+el\s+fragmento|in\s+the\s+fragment)\b', o, flags=re.IGNORECASE)
-                ]
-                if oraciones_sin_meta and len(oraciones_sin_meta) < len([o for o in re.split(r'(?<!\d)\.(?!\d)\s+', texto_respuesta) if o.strip()]):
-                    texto_respuesta = '. '.join(o.rstrip('.') for o in oraciones_sin_meta) + '.'
+                # Sanitización determinista de cualquier fuga meta-lingüística restante
+                texto_respuesta = sanitizar_metalenguaje(texto_respuesta, idioma='en' if es_ingles else 'es')
                 # Eliminamos conectores adversativos huérfanos al inicio que hayan quedado expuestos tras limpiar meta-lenguaje
                 texto_sin_conector = re.sub(r'^(?:Sin embargo|No obstante|Pero|Aunque|However|Nevertheless),?\s*', '', texto_respuesta, flags=re.IGNORECASE).strip()
                 if texto_sin_conector:
                     texto_respuesta = texto_sin_conector[0].upper() + texto_sin_conector[1:]
-                if re.search(r'\b(?:el\s+fragmento|el\s+texto|la\s+ficha|el\s+documento)\b.*?\b(?:no\s+(?:contiene|menciona|especifica|proporciona|incluye|cuenta|brinda|da))\b', texto_respuesta, flags=re.IGNORECASE):
-                    texto_respuesta = "Lo siento, en mis registros oficiales del ZooMAT no cuento con información específica sobre ese dato."
-                elif re.search(r'\b(?:the\s+fragment|the\s+text|the\s+document)\b.*?\b(?:does\s+not\s+(?:contain|mention|provide|include|give|state)|is\s+not\s+(?:specified|mentioned|provided))\b', texto_respuesta, flags=re.IGNORECASE):
-                    texto_respuesta = "I apologize, in my official ZooMAT records I do not have specific information regarding that fact."
                 # Expandir abreviaturas de unidades métricas para voz TTS natural
                 es_ingles = "virtual guide" in (instrucciones_sistema or "").lower()
                 if es_ingles:
@@ -1371,6 +1444,10 @@ def consultar_catalogo_general(pregunta, idioma='es'):
     es_consulta_inventario = any(inv in p_norm for inv in palabras_consulta_inventario) or any(
         p in p_norm for p in ["que tipos", "cuales tipos", "que clases", "cuales clases", "what types", "what kinds"]
     )
+    pide_cantidad = bool(re.search(
+        r'\b(cuantos|cuantas|cantidad\s+de|numero\s+de|total\s+de|how\s+many|number\s+of|total)\b',
+        p_norm
+    ))
 
     # Detectar todas las clases o grupos taxonómicos mencionados en la consulta
     grupos_detectados = {} # {nombre_grupo: (clave_original, clave_filtro)}
@@ -1386,7 +1463,38 @@ def consultar_catalogo_general(pregunta, idioma='es'):
                 elif clave_filtro in ["caecilian", "caecilians"]: clave_filtro = "cecilia"
                 grupos_detectados[nombre_grupo] = (clave, clave_filtro)
 
-    if grupos_detectados and es_consulta_inventario:
+    # 1.5 Consultas cuantitativas generales ("cuántos animales o especies hay en el [ZooMAT]")
+    # Incluso cuando el dictado por voz queda recortado al final ("...hay en el").
+    menciona_grupo_no_catalogado = bool(re.search(
+        r'\b(lagartos?|lagartijas?|lizards?|aracnidos?|insectos?|invertebrados?)\b',
+        p_norm
+    ))
+    atributos_no_inventario = [
+        "ano", "anos", "vive", "viven", "huevo", "huevos", "cria", "crias",
+        "diente", "dientes", "pata", "patas", "dedo", "dedos", "sede", "sedes",
+        "manantial", "manantiales", "libre", "libres", "suelto", "sueltos"
+    ]
+    if (
+        pide_cantidad
+        and not grupos_detectados
+        and not menciona_grupo_no_catalogado
+        and not motor_rag.detectar_especie(pregunta)
+        and any(re.search(rf'\b{g}\b', p_norm) for g in ["animal", "animales", "especie", "especies", "fauna", "ejemplar", "ejemplares", "animals", "species", "wildlife"])
+        and not any(re.search(rf'\b{a}\b', p_norm) for a in atributos_no_inventario)
+    ):
+        todas_especies = obtener_especies_registradas()
+        total_especies = len(todas_especies)
+        if idioma == 'en':
+            return (
+                f"ZooMAT exclusively houses native wildlife from the state of Chiapas, and in this assistant's official records we currently have {total_especies} documented regional species sheets across birds, mammals, reptiles, amphibians, crocodiles, and invertebrates. "
+                f"I do not have a real-time daily headcount of individual specimens on exhibit, though I would gladly share details about any specific species."
+            )
+        return (
+            f"El ZooMAT alberga exclusivamente fauna nativa del estado de Chiapas, y actualmente en los registros documentales de este asistente contamos con {total_especies} especies regionales documentadas entre aves, mamíferos, reptiles, anfibios, cocodrilos e invertebrados. "
+            f"No cuento con el conteo diario en tiempo real de ejemplares individuales en exhibición, pero con gusto puedo brindarte información sobre alguna especie en particular."
+        )
+
+    if grupos_detectados and es_consulta_inventario and not pide_cantidad:
         # Si se consultaron dos o más clases biológicas distintas (ej. "¿Qué tipos de aves o reptiles puedo conocer?")
         if len(grupos_detectados) >= 2:
             partes_es = []
@@ -1785,6 +1893,54 @@ def es_fuera_de_dominio(pregunta):
 
     return False
 
+def es_consulta_boleto_valida(pregunta, especie_detectada=None):
+    """
+    Garantiza que palabras como 'adulto', 'niño', 'estudiante', 'maestro' o 'general'
+    NUNCA activen el fast-path de tarifas salvo que se cumplan ambas condiciones:
+    1. Exista una intención explícita de costo/entrada.
+    2. NO se trate de una consulta biológica ni mencione una especie del catálogo.
+    """
+    p_norm = re.sub(r'[^\w\s]', '', quitar_acentos(pregunta.lower())).strip()
+    terminos_costo_entrada = [
+        "costo", "costos", "precio", "precios", "cuanto cuesta", "cuanto vale",
+        "cuanto cobra", "cuanto cobran", "cuanto paga", "cuanto pagan",
+        "boleto", "boletos", "entrada", "entradas", "pagar", "paga", "pagan", "pago",
+        "tarifa", "tarifas", "gratis", "gratuito", "descuento", "descuentos",
+        "rebaja", "credencial", "taquilla", "admision", "pase", "pases", "de a como",
+        "exoneracion", "cobro", "cobran", "cobrar",
+        "ticket", "tickets", "admission", "cost", "price", "fee", "fees",
+        "free", "discount", "discounts", "pay", "how much"
+    ]
+    tiene_intencion_costo = any(re.search(rf'\b{re.escape(t)}\b', p_norm) for t in terminos_costo_entrada)
+    if not tiene_intencion_costo:
+        return False
+
+    if especie_detectada:
+        return False
+
+    for clave_esp in FAUNA_CHIAPAS_EMBLEMATICA:
+        if re.search(rf'\b{re.escape(clave_esp)}\b', p_norm):
+            return False
+
+    terminos_biologicos = [
+        "tamano", "medida", "medidas", "pesa", "peso", "come", "comen",
+        "alimenta", "alimentan", "dieta", "vive", "viven", "habitat",
+        "color", "coloracion", "cria", "crias", "sonido", "longevidad",
+        "reproduccion", "reproduce"
+    ]
+    if any(re.search(rf'\b{re.escape(tb)}\b', p_norm) for tb in terminos_biologicos):
+        return False
+
+    if re.search(r'\b(mide|miden)\b', p_norm):
+        es_estatura_nino = any(
+            w in p_norm for w in ["nino", "ninos", "nina", "ninas", "hijo", "hija", "menor", "metro", "centimetros", "estatura", "altura"]
+        )
+        if not es_estatura_nino:
+            return False
+
+    return True
+
+
 def _procesar_logica_hibrida_interna(pregunta, idioma='es'):
     """Contiene la lógica de enrutamiento RAG y MySQL blindada contra fugas y falsos positivos (ES / EN)."""
     p_norm_clean = re.sub(r'[^\w\s]', '', quitar_acentos(pregunta.lower())).strip()
@@ -1861,6 +2017,17 @@ def _procesar_logica_hibrida_interna(pregunta, idioma='es'):
     # PASO 2: Detección jerárquica de ruta (Historia -> Logística prioritaria -> Especies RAG -> Resto)
     decision_semantica = enrutador_semantico.analizar_intencion(pregunta)
     especie_detectada = motor_rag.detectar_especie(pregunta)
+
+    # Candado de seguridad: una consulta biológica o con especie del catálogo NUNCA entra a tarifa,
+    # y los subtipos demográficos/genéricos ('adulto', 'niño', 'estudiante', 'profesor', 'general')
+    # exigen intención explícita de costo/entrada.
+    if decision_semantica.get("entidad") == "boleto":
+        subtipo_boleto = decision_semantica.get("tipo")
+        if subtipo_boleto in {"adulto", "niño", "estudiante", "profesor", "general"}:
+            if not es_consulta_boleto_valida(pregunta, especie_detectada=especie_detectada):
+                decision_semantica = {"ruta": "rag", "entidad": None, "tipo": None}
+        elif especie_detectada or any(re.search(rf'\b{re.escape(c)}\b', p_norm_clean) for c in FAUNA_CHIAPAS_EMBLEMATICA):
+            decision_semantica = {"ruta": "rag", "entidad": None, "tipo": None}
 
     if decision_semantica.get("entidad") == "institucional":
         decision = decision_semantica
@@ -1959,26 +2126,33 @@ def _procesar_logica_hibrida_interna(pregunta, idioma='es'):
             ctx_norm_sin_acentos
         )
         falta_longevidad = bool(pide_longevidad and not motor_rag.es_consulta_historia(pregunta) and not tiene_datos_longevidad)
+        pide_cantidad_grupo = bool(re.search(
+            r'\b(?:cuantos|cuantas|cantidad\s+de|numero\s+de|total\s+de|how\s+many)\s+(?:especies\s+de\s+)?'
+            r'(?:lagartos?|lagartijas?|aves?|pajaros?|reptiles?|anfibios?|mamiferos?|felinos?|serpientes?|viboras?|'
+            r'ranas?|sapos?|tortugas?|cocodrilos?|caimanes?|aracnidos?|insectos?|monos?|lizards?|birds?|reptiles?|amphibians?|mammals?|felines?|snakes?)\b',
+            preg_norm_sin_acentos
+        ))
 
         if idioma == 'en':
-            reglas_rag = "You are the official virtual guide of ZooMAT. You answer biological questions about animals of Chiapas strictly based on the provided official database fragment."
-            prompt_usuario = f"""OFFICIAL DATABASE FRAGMENT:
+            reglas_rag = "You are the official virtual guide of ZooMAT. You answer biological questions about animals of Chiapas strictly based on the official ZooMAT records."
+            prompt_usuario = f"""OFFICIAL ZOO RECORDS:
 {contexto_zoomat}
 
 VISITOR INQUIRY: "{pregunta}"
 
 MANDATORY INSTRUCTIONS:
-- Answer directly to the visitor inquiry in English in a friendly, natural, and informative tone using exclusively the facts from the fragment.
-- MULTI-SPECIES DISAMBIGUATION: If the fragment contains sheets for multiple related species (e.g. different chachalacas, monkeys, eagles, crocodiles, or scorpions), synthesize the answer clearly mentioning which specific ZooMAT species each fact belongs to.
-- STRICT BIOLOGICAL SYNONYMS: Terms like "food", "feed", "prey", "diet", "feeding", and "what it eats" are strictly equivalent. If the fragment mentions any of them (e.g. "Alimentation: ..."), answer the species diet. Likewise, "where it lives", "distribution", and "habitat" are equivalent; and "how long it lives", "age", "how old", and "lifespan" ask strictly for lifetime duration (never substitute with habitat).
-- HISTORY AND INSTITUTION: If the visitor asks about the history, founding, origins, or creators of ZooMAT, answer with the facts and dates documented in the fragment (questions like "since when does it exist", "when did it open", or "founding year" are answered directly with the documented founding year 1942 without claiming the fact is missing).
-- AMPHIBIAN MYTHS AND SCIENCE: If the visitor asks about popular myths or beliefs regarding frogs, toads, or amphibians, explicitly debunk what is false and explain the documented scientific truth strictly based on the fragment.
+- Answer directly to the visitor inquiry in English in a friendly, natural, and informative tone using exclusively the facts from the official records above.
+- MULTI-SPECIES DISAMBIGUATION: If the records contain sheets for multiple related species (e.g. different chachalacas, monkeys, eagles, crocodiles, or scorpions), synthesize the answer clearly mentioning which specific ZooMAT species each fact belongs to.
+- STRICT BIOLOGICAL SYNONYMS: Terms like "food", "feed", "prey", "diet", "feeding", and "what it eats" are strictly equivalent. If the records mention any of them (e.g. "Alimentation: ..."), answer the species diet. Likewise, "where it lives", "distribution", and "habitat" are equivalent; and "how long it lives", "age", "how old", and "lifespan" ask strictly for lifetime duration (never substitute with habitat).
+- HISTORY AND INSTITUTION: If the visitor asks about the history, founding, origins, or creators of ZooMAT, answer with the facts and dates documented in the records (questions like "since when does it exist", "when did it open", or "founding year" are answered directly with the documented founding year 1942 without claiming the fact is missing).
+- AMPHIBIAN MYTHS AND SCIENCE: If the visitor asks about popular myths or beliefs regarding frogs, toads, or amphibians, explicitly debunk what is false and explain the documented scientific truth strictly based on the records.
 - HYBRID QUESTIONS (BIOLOGY + HISTORY): Answer both facets directly and concisely within 2 to 3 sentences without introductory filler phrases.
-- SPECIFIC QUESTION: If the visitor asks for a concrete fact about wildlife (e.g. diet, habitat, size, distribution, or characteristics) and that fact appears in the text, answer it accurately.
+- SPECIFIC QUESTION: If the visitor asks for a concrete fact about wildlife (e.g. diet, habitat, size, sound, distribution, or characteristics) and that fact appears in the text, answer it accurately.
 - EXISTENCE OR PRESENCE: If the visitor asks whether the zoo has, houses, or exhibits the animal, confirm that ZooMAT does house the species and warmly invite them to see its exhibit.
-- MISSING FACT: If the visitor asks for a concrete fact (biological, historical, numerical, financial, or construction detail, such as diet, lifespan, cost, budget, workers, exact dates not mentioned, or numbers) that does NOT appear in the text or says "No se contiene información", NEVER invent or guess from general biological knowledge; answer ONLY: "I apologize, in my official ZooMAT records I do not have specific information regarding that fact." NEVER start with "I apologize" when useful facts ARE present in the fragment.
-- GENERAL INQUIRY OR NAME: If the visitor only provided the name of the animal or asked for general information, provide a brief descriptive summary based on the fragment.
-- NO META-LANGUAGE: NEVER write explanations in parentheses, justifications, or meta-comments. Answer directly to the public without instruction headers.
+- QUANTITATIVE TAXONOMIC GROUP QUESTIONS: If the visitor asks how many species or individuals exist in a taxonomic group (e.g. lizards, birds, reptiles, felines), NEVER confuse litter size, offspring, or eggs of a single species with the total number of existing species or population, and NEVER invent global figures. If no exact group count is documented, clearly state that you do not have an exact total count in ZooMAT's official records.
+- MISSING FACT: If the visitor asks for a concrete fact (biological, historical, numerical, financial, or construction detail, such as diet, sound, call, lifespan, cost, budget, workers, exact dates not mentioned, or numbers) that does NOT appear in the text or says "No se contiene información", NEVER invent or guess from general biological knowledge; answer ONLY: "I apologize, in my official ZooMAT records I do not have specific information regarding that fact." NEVER start with "I apologize" when useful facts ARE present.
+- GENERAL INQUIRY OR NAME: If the visitor only provided the name of the animal or asked for general information, provide a brief descriptive summary based strictly on the documented facts.
+- NO META-LANGUAGE: NEVER write explanations in parentheses, justifications, or internal phrases such as "provided fragment", "provided text", "provided context", "provided document", "in the fragment", "according to the fragment", or "in the provided information". Answer directly to the public without instruction headers.
 - 24-HOUR FORMAT SCHEDULES: ALWAYS express any schedule, hour, opening, closing, or tour time in strict 24-hour format (e.g. "09:00 to 16:00 hours", "16:00 hours", "18:00 hours", "19:00 and 20:00 hours"). NEVER use 12-hour format ("9:00", "4:00", "6:00") and NEVER add suffixes like "a.m.", "p.m.", "am", "pm", "de la mañana", "de la tarde" or "de la noche".
 - FORMAT FOR VOICE: Write in ONE SINGLE continuous paragraph (STRICTLY maximum 3 to 4 brief sentences), without lists, without bullet points, without asterisks, without quotation marks, and without asking questions at the end. Spell out measurement units in full ("millimeters", "centimeters", "meters").
 
@@ -1986,26 +2160,32 @@ Direct answer to visitor:"""
             respuesta_ia = preguntar_a_llama(prompt_usuario, reglas_rag)
             if falta_longevidad and not respuesta_ia.startswith("__MOCK_RAG__|"):
                 respuesta_ia = "I apologize, in my official ZooMAT records I do not have specific information regarding the lifespan of this species."
+            elif pide_cantidad_grupo and not respuesta_ia.startswith("__MOCK_RAG__|"):
+                tiene_confusion_crias = bool(re.search(r'\b(cria|crias|huevo|huevos|camada|paren|deposita|offspring|eggs|litter)\b', quitar_acentos(respuesta_ia)))
+                tiene_conteo_en_ctx = bool(re.search(r'\bmas\s+de\s+\d+\s+especies\b|\b\d+\s+especies\b', ctx_norm_sin_acentos))
+                if tiene_confusion_crias or not tiene_conteo_en_ctx:
+                    respuesta_ia = "In my official ZooMAT records I do not have an exact count of how many species exist in that group, though you can ask me about any specific native Chiapas species documented in our catalog."
         else:
-            reglas_rag = "RESPONDE ESTRICTA Y ÚNICAMENTE EN ESPAÑOL. Está prohibido responder en inglés cuando el idioma solicitado es español. Eres el asistente virtual oficial del ZooMAT. Respondes dudas biológicas sobre animales de Chiapas basándote estrictamente en el fragmento oficial proporcionado."
-            prompt_usuario = f"""FRAGMENTO DE BASE DE DATOS OFICIAL:
+            reglas_rag = "RESPONDE ESTRICTA Y ÚNICAMENTE EN ESPAÑOL. Está prohibido responder en inglés cuando el idioma solicitado es español. Eres el asistente virtual oficial del ZooMAT. Respondes dudas biológicas sobre animales de Chiapas basándote estrictamente en los registros oficiales del ZooMAT."
+            prompt_usuario = f"""REGISTROS OFICIALES DEL ZOOMAT:
 {contexto_zoomat}
 
 CONSULTA DEL VISITANTE: "{pregunta}"
 
 INSTRUCCIONES OBLIGATORIAS:
 - IDIOMA OBLIGATORIO: RESPONDE ESTRICTA Y ÚNICAMENTE EN ESPAÑOL. Está prohibido responder en inglés cuando el idioma solicitado es español.
-- Responde directamente a la consulta del visitante de manera amable, fluida y natural usando exclusivamente los datos del fragmento.
-- DESAMBIGUACIÓN MULTI-ESPECIE: Si el fragmento incluye información de varias especies emparentadas (por ejemplo distintas chachalacas, monos, águilas, cocodrilos, alacranes o armadillos), integra la respuesta aclarando explícitamente a qué especies registradas del ZooMAT corresponde cada dato.
+- Responde directamente a la consulta del visitante de manera amable, fluida y natural usando exclusivamente los datos de los registros oficiales anteriores.
+- DESAMBIGUACIÓN MULTI-ESPECIE: Si la información incluye datos de varias especies emparentadas (por ejemplo distintas chachalacas, monos, águilas, cocodrilos, alacranes o armadillos), integra la respuesta aclarando explícitamente a qué especies registradas del ZooMAT corresponde cada dato.
 - SINÓNIMOS BIOLÓGICOS Y PRESAS: Los términos "comida", "alimento", "presas", "alimentación", "qué come" y "dieta" son estrictamente equivalentes. Si en la sección de Hábitos u otra parte del texto se describen sus presas, frutos o lo que come (por ejemplo, semillas, frutas, granos, mamíferos arborícolas, monos, aves, reptiles), DEBES responder con esos alimentos como su comida y alimentación. De igual modo, "dónde vive", "distribución" y "hábitat" son equivalentes; en cambio, "años que vive", "edad" y "longevidad" preguntan SOLO por duración de vida y NO deben sustituirse por hábitat.
-- HISTORIA E INSTITUCIÓN: Si el visitante pregunta sobre la historia, fundación, antecedentes o creadores del ZooMAT, responde con los hechos y fechas documentados en el fragmento (preguntas como "desde cuándo existe", "cuándo abrió" o "año de inicio" se responden directamente con el año de fundación documentado 1942 sin decir que falta el dato).
-- MITOS Y CIENCIA DE ANFIBIOS: Si el visitante pregunta por mitos, leyendas o creencias populares sobre sapos, ranas o anfibios, desmiente explícitamente lo que sea falso y explica la realidad científica o importancia ecológica documentada en el fragmento sin inventar datos.
+- HISTORIA E INSTITUCIÓN: Si el visitante pregunta sobre la historia, fundación, antecedentes o creadores del ZooMAT, responde con los hechos y fechas documentados (preguntas como "desde cuándo existe", "cuándo abrió" o "año de inicio" se responden directamente con el año de fundación documentado 1942 sin decir que falta el dato).
+- MITOS Y CIENCIA DE ANFIBIOS: Si el visitante pregunta por mitos, leyendas o creencias populares sobre sapos, ranas o anfibios, desmiente explícitamente lo que sea falso y explica la realidad científica o importancia ecológica documentada sin inventar datos.
 - PREGUNTAS HÍBRIDAS (BIOLOGÍA + HISTORIA): Responde ambas partes directamente en un máximo de 2 o 3 oraciones concisas, sin introducciones ni disculpas iniciales.
-- PREGUNTA ESPECÍFICA: Si el visitante pregunta por un dato concreto de fauna (ej. qué come, dónde vive, cuánto mide, su distribución o características) y ese dato aparece en el texto, respóndelo con exactitud.
+- PREGUNTA ESPECÍFICA: Si el visitante pregunta por un dato concreto de fauna (ej. qué come, dónde vive, cuánto mide, sonido, distribución o características) y ese dato aparece en el texto, respóndelo con exactitud.
 - EXISTENCIA O PRESENCIA: Si el visitante pregunta si el zoológico tiene, alberga o exhibe al animal, responde afirmativamente confirmando que el ZooMAT sí cuenta con la especie y te invita cordialmente a conocer su recinto.
-- DATO FALTANTE (PROHIBIDO USAR CONOCIMIENTO PREVIO): Si el visitante pregunta por un dato concreto (como dieta, longevidad, alimentación, categoría, medidas, costos, presupuestos, albañiles o fechas) que NO aparece en el fragmento o indica literalmente "No se contiene información", NUNCA supongas ni deduzcas datos de biología general (no inventes que comen insectos o plantas); responde ÚNICAMENTE: "Lo siento, en mis registros oficiales del ZooMAT no cuento con información específica sobre ese dato." Está ESTRICTAMENTE PROHIBIDO agregar resúmenes generales, hábitat o datos no solicitados cuando el dato pedido no existe.
-- CONSULTA GENERAL O NOMBRE: Si el visitante escribió solo el nombre del animal o pidió información general sobre él, brinda un resumen descriptivo breve de la especie basado en el fragmento.
-- PROHIBIDO META-LENGUAJE Y RAZONAMIENTO: NUNCA escribas explicaciones entre paréntesis, justificaciones ni menciones al "fragmento" o a "la consulta del visitante". Da directamente la respuesta al público sin prefijos de encabezado ni etiquetas.
+- PREGUNTAS CUANTITATIVAS POR GRUPO TAXONÓMICO: Si el visitante pregunta cuántas especies o ejemplares existen de un grupo (por ejemplo cuántos lagartos, aves, reptiles o felinos existen), NUNCA confundas el número de crías, huevos o camadas de una ficha individual con la cantidad de especies o población ni inventes cifras mundiales. Si en los registros oficiales del ZooMAT no existe un conteo exacto de ese grupo, indícalo de forma clara y natural sin mencionar crías ni camadas.
+- DATO FALTANTE (PROHIBIDO USAR CONOCIMIENTO PREVIO): Si el visitante pregunta por un dato concreto (como dieta, sonido, canto, longevidad, alimentación, categoría, medidas, costos, presupuestos, albañiles o fechas) que NO aparece en el texto o indica literalmente "No se contiene información", NUNCA supongas ni deduzcas datos de biología general (no inventes sonidos, dietas ni comportamientos); responde ÚNICAMENTE: "Lo siento, en mis registros oficiales del ZooMAT no cuento con información específica sobre ese dato." Está ESTRICTAMENTE PROHIBIDO agregar resúmenes generales, hábitat o datos no solicitados cuando el dato pedido no existe.
+- CONSULTA GENERAL O NOMBRE: Si el visitante escribió solo el nombre del animal o pidió información general sobre él, brinda un resumen descriptivo breve de la especie basado estrictamente en los datos documentados (por ejemplo, respetando si las medidas varían entre machos y hembras).
+- PROHIBIDO META-LENGUAJE Y RAZONAMIENTO: NUNCA escribas explicaciones entre paréntesis, justificaciones ni frases internas como "fragmento proporcionado", "texto proporcionado", "contexto proporcionado", "documento proporcionado", "en el fragmento", "según el fragmento" o "en la información proporcionada". Da directamente la respuesta al público sin prefijos de encabezado ni etiquetas.
 - FORMATO DE 24 HORAS OBLIGATORIO: SIEMPRE expresa cualquier horario, hora de apertura, cierre, taquilla o recorridos en formato estricto de 24 horas (ejemplo: "09:00 a 16:00 horas", "16:00 horas", "18:00 horas", "19:00 y 20:00 horas"). NUNCA uses formato de 12 horas ("9:00", "4:00", "6:00") y NUNCA agregues sufijos como "a.m.", "p.m.", "am", "pm", "de la mañana", "de la tarde" ni "de la noche".
 - FORMATO PARA VOZ: Redacta en UN SOLO PÁRRAFO breve y continuo (ESTRICTAMENTE máximo 3 o 4 oraciones concisas), sin listas, sin viñetas, sin asteriscos, sin comillas envolventes y sin hacer preguntas al final. Escribe las unidades de medida completas ("milímetros", "centímetros", "metros").
 
@@ -2013,6 +2193,11 @@ Respuesta directa al visitante:"""
             respuesta_ia = preguntar_a_llama(prompt_usuario, reglas_rag)
             if falta_longevidad and not respuesta_ia.startswith("__MOCK_RAG__|"):
                 respuesta_ia = "Lo siento, en mis registros oficiales del ZooMAT no cuento con información específica sobre la longevidad o años de vida de esta especie."
+            elif pide_cantidad_grupo and not respuesta_ia.startswith("__MOCK_RAG__|"):
+                tiene_confusion_crias = bool(re.search(r'\b(cria|crias|huevo|huevos|camada|paren|deposita|offspring|eggs|litter)\b', quitar_acentos(respuesta_ia)))
+                tiene_conteo_en_ctx = bool(re.search(r'\bmas\s+de\s+\d+\s+especies\b|\b\d+\s+especies\b', ctx_norm_sin_acentos))
+                if tiene_confusion_crias or not tiene_conteo_en_ctx:
+                    respuesta_ia = "En los registros oficiales del ZooMAT no cuento con una cifra exacta de cuántas especies existen de ese grupo, aunque con gusto puedo brindarte información sobre las especies nativas de Chiapas que tenemos documentadas."
             
     return respuesta_ia
 
@@ -2049,9 +2234,9 @@ def procesar_logica_hibrida(pregunta, idioma='es'):
             subj = ESTADO_ULTIMO_TURNO.get("ultimo_sujeto")
             if subj in ["miguel alvarez del toro", "libros miguel alvarez del toro"] or (subj and "miguel" in str(subj)):
                 if idioma == 'en':
-                    pregunta = "What are the books written by Don Miguel Alvarez del Toro about the fauna of Chiapas and what are their titles?"
+                    pregunta = "What are all the books written by Don Miguel Alvarez del Toro (both on the fauna of Chiapas and his autobiographical chronicles) and what are their titles?"
                 else:
-                    pregunta = "¿Cuáles son los libros que escribió Don Miguel Álvarez del Toro sobre la fauna de Chiapas y cómo se llaman?"
+                    pregunta = "¿Cuáles son todos los libros que escribió Don Miguel Álvarez del Toro (tanto sobre la fauna de Chiapas como su obra autobiográfica y de crónicas) y cómo se llaman?"
 
         # Caso 3: Pregunta biológica sin sujeto (se inyecta la última especie activa)
         patron_bio_sin_sujeto = r'^(cuantos?\s+anos?\s+vive|cuanto\s+tiempo\s+vive|cuanto\s+vive|que\s+come|que\s+comen|cuanto\s+pesa|cuanto\s+mide|donde\s+vive|donde\s+viven|how\s+long\s+does\s+it\s+live|what\s+does\s+it\s+eat|where\s+does\s+it\s+live|how\s+much\s+does\s+it\s+weigh)$'

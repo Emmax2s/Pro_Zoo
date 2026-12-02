@@ -435,7 +435,7 @@ def analizar_intencion(pregunta):
 
     # Exclusión de consultas biológicas (hábitat, dieta, longevidad, reproducción, talla o cría/adulto) cuando NO hay señal logística
     es_pregunta_biologica = re.search(
-        r'\b(vive|viven|vivir|longevidad|esperanza\s+de\s+vida|anos\s+de\s+vida|habita|habitan|reproduce|reproducen|gestacion|incubacion|cria|crias|come|comen|alimenta|alimentan|dieta|presas|ovipara|ovovivipara|lifespan)\b',
+        r'\b(vive|viven|vivir|longevidad|esperanza\s+de\s+vida|anos\s+de\s+vida|habita|habitan|reproduce|reproducen|gestacion|incubacion|cria|crias|come|comen|alimenta|alimentan|dieta|presas|ovipara|ovovivipara|lifespan|tamano|medida|medidas|peso|color|coloracion|sonido|canto|vocalizacion|plumaje|pelaje|escamas)\b',
         preg_norm
     ) or (
         re.search(r'\b(mide|miden|pesa|pesan)\b', preg_norm)
@@ -490,8 +490,21 @@ def analizar_intencion(pregunta):
     if any(op in preg_norm for op in ["abren", "abre", "apertura", "open", "opens", "a que hora abren"]) and any(cl in preg_norm for cl in ["cierran", "cierra", "cierre", "salir", "salen", "salida", "close", "closes", "exit", "salir del parque"]):
         return {"ruta": "mysql", "entidad": "horario", "tipo": "general"}
 
-    # Preguntas combinadas de boletos adulto y niño -> boleto general
-    if any(ad in preg_norm for ad in ["adulto", "adultos", "adult", "adults"]) and any(ch in preg_norm for ch in ["nino", "ninos", "nina", "ninas", "menor", "menores", "child", "children", "kid", "kids"]):
+    # Intención explícita de costo, tarifa, boleto o descuento
+    terminos_costo_explicito = [
+        "costo", "costos", "precio", "precios", "cuanto cuesta", "cuanto vale",
+        "cuanto cobra", "cuanto cobran", "cuanto paga", "cuanto pagan",
+        "boleto", "boletos", "entrada", "entradas", "pagar", "paga", "pagan", "pago",
+        "tarifa", "tarifas", "gratis", "gratuito", "descuento", "descuentos",
+        "rebaja", "credencial", "taquilla", "admision", "pase", "pases", "de a como",
+        "exoneracion", "cobro", "cobran", "cobrar",
+        "ticket", "tickets", "admission", "cost", "price", "fee", "fees",
+        "free", "discount", "discounts", "pay", "how much"
+    ]
+    tiene_intencion_costo = any(coincide_palabra_clave(t, pregunta, lemas_usuario) for t in terminos_costo_explicito)
+
+    # Preguntas combinadas de boletos adulto y niño -> boleto general (solo si hay intención explícita de costo/boleto)
+    if tiene_intencion_costo and any(ad in preg_norm for ad in ["adulto", "adultos", "adult", "adults"]) and any(ch in preg_norm for ch in ["nino", "ninos", "nina", "ninas", "menor", "menores", "child", "children", "kid", "kids"]):
         return {"ruta": "mysql", "entidad": "boleto", "tipo": "general"}
 
     # Visitantes de otros estados / foráneos / turistas
@@ -545,6 +558,9 @@ def analizar_intencion(pregunta):
         subtipos = MAPA_SUBTIPOS.get(entidad, {})
         for sub_tipo, terminos in subtipos.items():
             if sub_tipo == "general":
+                continue
+            # Palabras demográficas/genéricas ('adulto', 'niño', 'estudiante', 'profesor') nunca activan tarifa sin intención explícita de costo
+            if entidad == "boleto" and sub_tipo in {"adulto", "niño", "estudiante", "profesor"} and not tiene_intencion_costo:
                 continue
             for termino in terminos:
                 if not termino or len(termino) < 3:

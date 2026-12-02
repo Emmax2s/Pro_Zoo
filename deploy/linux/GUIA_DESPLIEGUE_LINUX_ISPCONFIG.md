@@ -270,8 +270,14 @@ INGEST_SECRET=PEGA_AQUI_OTRA_CLAVE_ALEATORIA
 OLLAMA_HOST=127.0.0.1
 OLLAMA_PORT=11434
 
-# Modelo LLM seleccionado (optimizado para VM de 8 GB RAM: llama3.2:3b con 4096 tokens de contexto)
-OLLAMA_MODEL=llama3.2:3b
+# ==============================================================================
+# SELECTOR DE MODELO OLLAMA (descomentar SOLO una línea según el hardware actual)
+# Después de cambiar, ejecutar: sudo systemctl restart ollama zoomat-chatbot
+# ==============================================================================
+OLLAMA_MODEL=llama3.2:3b       # [ACTIVO] VM actual: 8 GB RAM sin GPU (~2.0 GB disco)
+# OLLAMA_MODEL=llama3.1:8b     # Si se amplía a: 16 GB RAM sin GPU o GPU 8 GB VRAM (~4.9 GB)
+# OLLAMA_MODEL=qwen2.5:14b     # Si se amplía a: 32 GB RAM sin GPU o GPU 12 GB+ VRAM (~9.0 GB)
+
 OLLAMA_NUM_CTX=4096
 OLLAMA_TIMEOUT=150
 
@@ -495,6 +501,30 @@ Para añadir nuevas especies nativas o documentos institucionales al asistente:
 2. Espera a la madrugada del lunes para la ingesta automática, o fuerza la vectorización inmediata ejecutando:
    ```bash
    sudo bash /opt/Pro_Zoo/chatbot/reindexar_semanal.sh
+   ```
+
+### 6.8. Cambio de Modelo LLM tras Ampliación de Hardware
+El script `deploy_linux.sh` pre-descarga en disco los tres modelos oficiales (`llama3.2:3b`, `llama3.1:8b` y `qwen2.5:14b`) y configura Ollama con `OLLAMA_MAX_LOADED_MODELS=1` y `OLLAMA_KEEP_ALIVE=-1`, de modo que únicamente permanece cargado en RAM el modelo activo configurado en `/opt/Pro_Zoo/chatbot/.env`. Si la VM se amplía a 16 GB o 32 GB de RAM (o incorpora GPU dedicada), sigue estos pasos para cambiar de `llama3.2:3b` a `llama3.1:8b` o `qwen2.5:14b`:
+
+1. Abre `/opt/Pro_Zoo/chatbot/.env` con `sudo nano`:
+   ```bash
+   sudo nano /opt/Pro_Zoo/chatbot/.env
+   ```
+2. Comenta la línea del modelo anterior y descomenta el nuevo modelo (dejando **solo una** línea `OLLAMA_MODEL=...` activa):
+   ```env
+   # OLLAMA_MODEL=llama3.2:3b
+   # OLLAMA_MODEL=llama3.1:8b
+   OLLAMA_MODEL=qwen2.5:14b
+   ```
+   Guarda con `Ctrl + O` y sal con `Ctrl + X`.
+3. Reinicia ambos servicios para liberar la memoria RAM retenida por el modelo anterior debido a `OLLAMA_KEEP_ALIVE=-1` y cargar el nuevo modelo:
+   ```bash
+   sudo systemctl restart ollama zoomat-chatbot
+   ```
+4. Verifica que el chatbot responda correctamente y que Ollama tenga cargado en memoria el nuevo modelo:
+   ```bash
+   curl -I http://127.0.0.1:8000/
+   ollama ps
    ```
 
 ---

@@ -49,16 +49,28 @@ systemctl restart ollama
 # Obtener modelo configurado desde chatbot/.env (por defecto llama3.2:3b)
 MODELO_OLLAMA="llama3.2:3b"
 if [ -f "$REPO_DIR/chatbot/.env" ]; then
-    MODELO_ENV=$(grep -E '^OLLAMA_MODEL=' "$REPO_DIR/chatbot/.env" | cut -d '=' -f2 | tr -d ' "\r\n' || true)
+    MODELO_ENV=$(grep -E '^OLLAMA_MODEL=' "$REPO_DIR/chatbot/.env" | cut -d '=' -f2 | cut -d '#' -f1 | tr -d ' "\r\n' || true)
     if [ -n "$MODELO_ENV" ]; then
         MODELO_OLLAMA="$MODELO_ENV"
     fi
 fi
-echo "Asegurando modelo Ollama: $MODELO_OLLAMA..."
-if ! ollama list | grep -q "$MODELO_OLLAMA"; then
-    echo "Descargando modelo $MODELO_OLLAMA en Ollama..."
-    ollama pull "$MODELO_OLLAMA"
+echo "Modelo activo configurado en chatbot/.env: $MODELO_OLLAMA"
+
+# Pre-descarga de los 3 modelos oficiales en disco para futuras ampliaciones de hardware
+MODELOS_PRECARGA=("llama3.2:3b" "llama3.1:8b" "qwen2.5:14b")
+if [[ ! " ${MODELOS_PRECARGA[*]} " =~ " ${MODELO_OLLAMA} " ]]; then
+    MODELOS_PRECARGA+=("$MODELO_OLLAMA")
 fi
+
+OLLAMA_LISTA=$(ollama list || true)
+for MOD in "${MODELOS_PRECARGA[@]}"; do
+    if ! echo "$OLLAMA_LISTA" | grep -qE "^${MOD}[[:space:]]"; then
+        echo "Descargando modelo $MOD en Ollama..."
+        ollama pull "$MOD"
+    else
+        echo "Modelo $MOD ya disponible en disco."
+    fi
+done
 
 echo "=== [4/8] Instalando dependencias Node.js y compilando Frontend ==="
 cd "$REPO_DIR"

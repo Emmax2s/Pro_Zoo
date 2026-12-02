@@ -22,18 +22,18 @@ import motor_mysql
 import enrutador_semantico   
 
 # ==============================================================================
-# SELECTOR DE MODELO OLLAMA (descomentar SOLO una línea según el hardware actual)
-# Después de cambiar, ejecutar: sudo systemctl restart ollama zoomat-chatbot
+# SELECTOR RÁPIDO DE MODELO OLLAMA PARA PRUEBAS LOCALES (descomentar SOLO una)
+# Nota: En producción manda la variable OLLAMA_MODEL definida en chatbot/.env
 # ==============================================================================
 
 # Perfil ligero VM | Req: 8 GB RAM sin GPU / 8 GB RAM + GPU 4 GB VRAM (~2.0 GB disco)
-# OLLAMA_MODEL=llama3.2:3b
+# MODELO_OLLAMA_LOCAL = "llama3.2:3b"
 
 # Base 8B equilibrado | Req: 16 GB RAM sin GPU / 8 GB RAM + GPU 8 GB VRAM (~4.9 GB disco)
-# OLLAMA_MODEL=llama3.1:8b
+# MODELO_OLLAMA_LOCAL = "llama3.1:8b"
 
 # Máxima precisión RAG | Req: 32 GB RAM sin GPU / 16 GB RAM + GPU 12 GB VRAM (~9.0 GB disco)
-OLLAMA_MODEL=qwen2.5:14b
+MODELO_OLLAMA_LOCAL = "qwen2.5:14b"
 
 # Directorios base y persistencia
 DIR_BASE = os.path.dirname(os.path.abspath(__file__))

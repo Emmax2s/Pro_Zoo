@@ -498,6 +498,9 @@ def preprocesar_texto_para_tts(texto, idioma='es'):
 
     lbl = "hours" if idioma == 'en' else "horas"
 
+    # 0. Expandir unidades métricas antes de detectar rangos horarios (evita confundir "57 a 62 gr." con horas)
+    t = normalizar_unidades_medida(t, idioma=idioma)
+
     # 1. Deduplicación de expresiones repetidas antes del procesamiento
     t = re.sub(r'(?i)\bde\s+la\s+mañana(\s+de\s+la\s+mañana)+\b', 'de la mañana', t)
     t = re.sub(r'(?i)\bde\s+la\s+tarde(\s+de\s+la\s+tarde)+\b', 'de la tarde', t)
@@ -586,11 +589,17 @@ def preprocesar_texto_para_tts(texto, idioma='es'):
         h1, m1 = parse_hm(m.group(2))
         sep = m.group(3)
         h2, m2 = parse_hm(m.group(4))
+        if h1 > 23 or h2 > 23:
+            return m.group(0)
         if h1 < 12 and h2 <= 7:
             h2 += 12
         pref = f"{prep} " if prep else ""
         return f"{pref}{h1:02d}:{m1} {sep} {h2:02d}:{m2} {lbl}"
-    t = re.sub(r'(?i)(?:\b(de|from)\s+)?(\d{1,2}(?::\d{2})?)\s*(a|to|hasta)\s*(\d{1,2}(?::\d{2})?)(?:\s+(?:hrs?\.?|horas?|hours?))?\b', repl_rango_simple, t)
+    t = re.sub(
+        r'(?i)(?:\b(de|from)\s+)?(\d{1,2}(?::\d{2})?)\s*(a|to|hasta)\s*(\d{1,2}(?::\d{2})?)(?:\s+(?:hrs?\.?|horas?|hours?))?(?!\s*(?:gramos?|grams?|mil[ií]metros?|millimeters?|cent[ií]metros?|centimeters?|metros?|meters?|kilogramos?|kilograms?|a[nñ]os?|years?|d[ií]as?|days?|meses|months?|huevos?|eggs?|cr[ií]as?|pesos?|personas?|people|grs?\.?|mm|cm|kg|g)\b)\b',
+        repl_rango_simple,
+        t,
+    )
 
     # 7. Expresiones aisladas del parque: "cierra a las 4:00", "salida a las 6:00", "closes strictly at 4:00", etc.
     def repl_accion(m):
@@ -626,8 +635,44 @@ def preprocesar_texto_para_tts(texto, idioma='es'):
     t = re.sub(r'\.{2,}', '.', t)
     t = re.sub(r'\s+([,\.\?!])', r'\1', t)
     t = re.sub(r'\s{2,}', ' ', t).strip()
+    t = normalizar_unidades_medida(t, idioma=idioma)
 
     return t
+
+
+def normalizar_unidades_medida(texto, idioma='es'):
+    """Expande abreviaturas métricas (mm, cm, kg, g/gr) a palabras completas para voz TTS natural."""
+    if not texto:
+        return ""
+    t = texto
+    if idioma == 'en':
+        t = re.sub(r'(\d)\s*mm\b', r'\1 millimeters', t)
+        t = re.sub(r'(\d)\s*cm\b', r'\1 centimeters', t)
+        t = re.sub(r'(\d)\s*kg\b', r'\1 kilograms', t)
+        t = re.sub(r'(\d)\s*(?:grs?|g)\b', r'\1 grams', t, flags=re.IGNORECASE)
+    else:
+        t = re.sub(r'(\d)\s*mm\b', r'\1 milímetros', t)
+        t = re.sub(r'(\d)\s*cm\b', r'\1 centímetros', t)
+        t = re.sub(r'(\d)\s*kg\b', r'\1 kilogramos', t)
+        t = re.sub(r'(\d)\s*(?:grs?|g)\b', r'\1 gramos', t, flags=re.IGNORECASE)
+    return t
+
+
+def normalizar_ortografia_especies(texto):
+    """Corrige variantes ortográficas conocidas de especies en texto generado o contexto (ej. ciguenon -> cigüeñón)."""
+    if not texto:
+        return ""
+
+    def _repl_ciguenon(match):
+        orig = match.group(0)
+        return "Cigüeñón" if orig and orig[0].isupper() else "cigüeñón"
+
+    return re.sub(
+        r'\b(?:cig[uü]e[nñ][oó]n|ciguaj[oó]n)\b',
+        _repl_ciguenon,
+        texto,
+        flags=re.IGNORECASE,
+    )
 
 async def generar_audio_hibrido(texto, nombre_archivo, idioma='es'):
     """Genera audio con Microsoft Edge TTS y fallback a Google TTS, soportando es-MX y en-US."""
@@ -816,16 +861,11 @@ def preguntar_a_llama(prompt_usuario, instrucciones_sistema=""):
                 texto_sin_conector = re.sub(r'^(?:Sin embargo|No obstante|Pero|Aunque|However|Nevertheless),?\s*', '', texto_respuesta, flags=re.IGNORECASE).strip()
                 if texto_sin_conector:
                     texto_respuesta = texto_sin_conector[0].upper() + texto_sin_conector[1:]
-                # Expandir abreviaturas de unidades métricas para voz TTS natural
+                # Expandir abreviaturas de unidades métricas y corregir ortografía de especies para voz TTS natural
                 es_ingles = "virtual guide" in (instrucciones_sistema or "").lower()
-                if es_ingles:
-                    texto_respuesta = re.sub(r'(\d)\s*mm\b', r'\1 millimeters', texto_respuesta)
-                    texto_respuesta = re.sub(r'(\d)\s*cm\b', r'\1 centimeters', texto_respuesta)
-                    texto_respuesta = re.sub(r'(\d)\s*kg\b', r'\1 kilograms', texto_respuesta)
-                else:
-                    texto_respuesta = re.sub(r'(\d)\s*mm\b', r'\1 milímetros', texto_respuesta)
-                    texto_respuesta = re.sub(r'(\d)\s*cm\b', r'\1 centímetros', texto_respuesta)
-                    texto_respuesta = re.sub(r'(\d)\s*kg\b', r'\1 kilogramos', texto_respuesta)
+                texto_respuesta = normalizar_unidades_medida(texto_respuesta, idioma='en' if es_ingles else 'es')
+                if not es_ingles:
+                    texto_respuesta = normalizar_ortografia_especies(texto_respuesta)
                 # Limpiar espacios sobrantes y puntuación previa a comas/puntos
                 texto_respuesta = re.sub(r'\s+([,\.])', r'\1', texto_respuesta)
                 texto_respuesta = re.sub(r'\s+', ' ', texto_respuesta).strip()
@@ -1027,7 +1067,15 @@ def verificar_interaccion_basica(pregunta, idioma='es'):
             return "As a virtual assistant I provide information exclusively through text and voice, so I do not have graphic maps or sketches on screen. ZooMAT is located at Calzada Cerro Hueco s/n, within El Zapotal Nature Reserve, and we recommend relying on the physical signs and trail maps along the park's walkways."
         return "Como asistente virtual brindo información exclusivamente por texto y voz, por lo que no dispongo de mapas gráficos ni croquis en pantalla. El ZooMAT se ubica en Calzada Cerro Hueco sin número, dentro de la Reserva Natural El Zapotal, y te sugerimos apoyarte en la señalización física y mapas ubicados a lo largo de los andadores del parque."
 
-    if any(f in p_solo_letras for f in ["foto", "fotos", "imagen", "imagenes", "fotografia", "fotografias", "dibujo", "dibujos", "video", "videos", "photo", "photos", "picture", "pictures", "image", "images"]):
+    es_regla_seguridad_con_foto = any(
+        r in p_solo_letras for r in [
+            "andador", "andadores", "sendero", "senderos", "camino", "barandal", "baranda",
+            "reja", "cerca", "salir de los", "salirse del", "salirse de los", "cruzar",
+            "alimentar", "dar comida", "dar de comer", "aventarles", "tocar", "acariciar", "meter la mano"
+        ]
+    )
+
+    if not es_regla_seguridad_con_foto and any(f in p_solo_letras for f in ["foto", "fotos", "imagen", "imagenes", "fotografia", "fotografias", "dibujo", "dibujos", "video", "videos", "photo", "photos", "picture", "pictures", "image", "images"]):
         if idioma == 'en':
             return "As a virtual assistant I operate exclusively through text and voice, so I cannot display photographs, images, or videos in the chat. However, I would gladly provide a detailed description of the physical traits, coloration, plumage, or coat of any Chiapas native species you wish to consult."
         return "Como asistente virtual opero únicamente a través de texto y voz, por lo que no puedo mostrar fotografías, imágenes o videos en el chat. No obstante, con mucho gusto puedo describirte detalladamente las características físicas, coloración, plumaje o pelaje de cualquier especie nativa de Chiapas que desees consultar."
@@ -1907,6 +1955,20 @@ def es_consulta_boleto_valida(pregunta, especie_detectada=None):
     2. NO se trate de una consulta biológica ni mencione una especie del catálogo.
     """
     p_norm = re.sub(r'[^\w\s]', '', quitar_acentos(pregunta.lower())).strip()
+    terminos_consumo_o_externo = [
+        "afuera", "fuera del", "fuera de", "comer", "restaurante", "restaurantes",
+        "cafeteria", "cafeterias", "alimentos", "menu", "estacionamiento", "parqueo"
+    ]
+    terminos_acceso_explicito = [
+        "boleto", "boletos", "entrada", "entradas", "acceso", "admision",
+        "ticket", "tickets", "admission", "taquilla", "pase", "pases"
+    ]
+    if (
+        any(re.search(rf'\b{re.escape(tc)}\b', p_norm) for tc in terminos_consumo_o_externo)
+        and not any(re.search(rf'\b{re.escape(ta)}\b', p_norm) for ta in terminos_acceso_explicito)
+    ):
+        return False
+
     terminos_costo_entrada = [
         "costo", "costos", "precio", "precios", "cuanto cuesta", "cuanto vale",
         "cuanto cobra", "cuanto cobran", "cuanto paga", "cuanto pagan",
@@ -2010,6 +2072,32 @@ def _procesar_logica_hibrida_interna(pregunta, idioma='es'):
             return "ZooMAT has four restroom modules: the first in the restaurant area before starting the tour, the second in Plaza Monos behind tacos Casa Blanca, the third to the right of the otter habitat, and the fourth next to the harpy eagle habitat. Regarding pets, bringing dogs or domestic animals is strictly prohibited to protect wildlife."
         return "El ZooMAT cuenta con cuatro módulos de sanitarios: el primero en el área de restaurantes antes de iniciar el recorrido, el segundo en plaza monos detrás de tacos Casa Blanca, el tercero a la derecha del hábitat de nutrias y el cuarto junto al hábitat del águila harpía. En cuanto a las mascotas, está estrictamente prohibido ingresar con perros o cualquier animal doméstico para proteger a la fauna silvestre."
 
+    # 1.7.4 Consultas sobre estacionamiento (evitan caer en ubicacion/general sin responder)
+    if re.search(r'\b(estacionamiento|parqueo|aparcar|estacionar|dejan\s+los\s+carros|dejar\s+el\s+carro|dejar\s+el\s+coche|parking)\b', p_norm_clean) and not any(
+        d in p_norm_clean for d in ["kilometros", "kilometro", "mactumatza"]
+    ):
+        if idioma == 'en':
+            return "In my official ZooMAT records I do not have confirmed information regarding parking availability or rates. We suggest checking directly upon arrival at the main entrance on Calzada Cerro Hueco s/n, Colonia Cerro Hueco."
+        return "En mis registros oficiales del ZooMAT no cuento con información confirmada sobre la disponibilidad o tarifa de estacionamiento. Te sugerimos verificarlo directamente al llegar en el acceso principal de Calzada Cerro Hueco s/n, Colonia Cerro Hueco."
+
+    # 1.7.5 Precios o menús de comida / restaurantes externos al zoológico
+    pide_precio_consumo = any(
+        re.search(rf'\b{re.escape(c)}\b', p_norm_clean)
+        for c in ["cuanto cuesta", "cuesta", "costo", "costos", "precio", "precios", "tarifa", "vale", "cobran", "cost", "price", "how much"]
+    )
+    menciona_restaurante_o_externo = any(
+        re.search(rf'\b{re.escape(r)}\b', p_norm_clean)
+        for r in ["afuera", "fuera del", "fuera de", "restaurante", "restaurantes", "cafeteria", "cafeterias", "menu"]
+    ) or ("comer" in p_norm_clean and any(ext in p_norm_clean for ext in ["afuera", "fuera", "restaurante", "cafeteria"]))
+    menciona_acceso_zoo = any(
+        re.search(rf'\b{re.escape(a)}\b', p_norm_clean)
+        for a in ["boleto", "boletos", "entrada", "entradas", "acceso", "admision", "ticket", "tickets", "admission", "taquilla"]
+    )
+    if pide_precio_consumo and menciona_restaurante_o_externo and not menciona_acceso_zoo:
+        if idioma == 'en':
+            return "I do not have information regarding menus or prices for external restaurants outside ZooMAT. Inside the zoo, food kiosks and restaurants open starting at 09:00 hours."
+        return "No cuento con información sobre precios ni menús de restaurantes externos al ZooMAT. Dentro del zoológico, los kioscos de comida y restaurantes abren a partir de las 09:00 horas."
+
     # PASO 1.8: Consultas de catálogo general de especies o definiciones
     catalogo_resp = consultar_catalogo_general(pregunta, idioma=idioma)
     if catalogo_resp:
@@ -2095,6 +2183,10 @@ def _procesar_logica_hibrida_interna(pregunta, idioma='es'):
     if decision["ruta"] == "rag":
         contexto_zoomat = motor_rag.buscar_contexto(pregunta)
         if contexto_zoomat:
+            contexto_zoomat = normalizar_ortografia_especies(contexto_zoomat)
+            # Evitar que contextos muy largos superen num_ctx=4096 y trunquen el encabezado de especie
+            if len(contexto_zoomat) > 7500:
+                contexto_zoomat = contexto_zoomat[:5500] + "\n...\n" + contexto_zoomat[-2000:]
             preg_norm_sin_acentos = quitar_acentos(pregunta.lower())
             pide_dieta_usuario = bool(re.search(r'\b(come|comen|dieta|alimenta|alimentan|alimentacion|presas|que come|what does it eat|diet)\b', preg_norm_sin_acentos))
             if not pide_dieta_usuario:

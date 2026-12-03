@@ -110,7 +110,7 @@ PALABRAS_CLAVE_OFICIALES = {
     ('boleto', 'biblioteca'): 'biblioteca gratis, boleto biblioteca, pagar boleto del zoologico, caseta 1, entrada biblioteca, acceso biblioteca, caseta de vigilancia, consultar un libro',
     ('boleto', 'foraneo'): 'otro estado, otros estados, foraneo, foraneos, foranea, foraneas, turista, turistas, extranjero, extranjeros, extranjera, extranjeras, fuera de chiapas, no soy de chiapas, no somos de chiapas, de fuera, other state, other states, foreigner, foreigners, tourist, tourists, abroad',
 
-    ('servicio', 'guiado_diurno'): 'tour guiado, tours guiados, recorrido guiado, recorridos guiados, visita guiada, guia, guias, guia diurno, guia turistico, alguien que nos explique, asignar alguien, guided tour, guided tours, tour guide, day tour',
+    ('servicio', 'guiado_diurno'): 'tour guiado, tours guiados, recorrido guiado, recorridos guiados, visita guiada, visitas guiadas, guia, guias, guia diurno, guia turistico, alguien que nos explique, asignar alguien, guided tour, guided tours, tour guide, day tour',
     ('servicio', 'recorrido_nocturno'): 'recorrido nocturno, recorridos nocturnos, tour nocturno, tours nocturnos, de noche, en la noche, visita nocturna, visitas nocturnas, caminatas en la oscuridad, recorridos de noche, nocturno, night tour, night tours, evening tour, night visit',
     ('servicio', 'biblioteca'): 'biblioteca, libros, sala de lectura, investigacion',
     ('servicio', 'tienda'): 'tienda, souvenirs, recuerdos, artesanias, regalos, comprar recuerdo, playeras, llaveros',
@@ -125,7 +125,7 @@ PALABRAS_CLAVE_OFICIALES = {
     ('regla', 'vestimenta'): 'ropa, vestimenta, calzado, zapato, zapatos, tenis, sandalias, chanclas, shorts, antiderrapante, que ropa llevar, como ir vestido',
     ('regla', 'tocar_animales'): 'tocar, tocar animales, puedo tocar, acariciar, agarrar animales, manipular fauna, meto la mano, meter la mano, en la reja, morder, mordedura, muerde, mordio, touch animals, pet animals, handle wildlife, touch the animals',
     ('regla', 'alimentar_animales'): 'alimentar animales, dar de comer, darle comida, darles de comer, dar comida a los animales, prohibido alimentar, dar comida, comida para animales, aventarles, darle fruta, cachitos de pan, feed animals, feed the animals, give food, feeding animals',
-    ('regla', 'andadores'): 'andador, andadores, sendero, senderos, camino pavimentado, salirse del camino, sendero peatonal',
+    ('regla', 'andadores'): 'andador, andadores, sendero, senderos, camino pavimentado, salirse del camino, salir de los andadores, salirse de los andadores, cruzar barandal, cruzar el barandal, cruzar la baranda, sendero peatonal',
     ('regla', 'daños'): 'danar, danar las instalaciones, grafitear, pintar, rayar, graffiti, vandalismo, destruir, sancion',
 
     ('ubicacion', 'general'): 'ubicacion, donde esta, donde queda, en que parte, direccion, domicilio, como llegar, localizacion, mapa, zapotal, cerro hueco, location, where is the zoo, how to get there, address, where is zoomat',
@@ -411,6 +411,13 @@ def analizar_intencion(pregunta):
     if ("originalmente" in preg_norm or "originally" in preg_norm or "en sus inicios" in preg_norm) and ("ubic" in preg_norm or "donde" in preg_norm or "where" in preg_norm or "localiz" in preg_norm):
         es_historia = True
 
+    if (
+        any(m in preg_norm for m in ["estaba", "ubicaba", "encontraba", "mudo", "traslado", "anteriormente", "primer zoologico", "antes de el zapotal", "antes del zapotal"])
+        and any(a in preg_norm for a in ["antes", "anteriormente", "mudo", "traslado", "primer", "zapotal"])
+        and any(z in preg_norm for z in ["zoomat", "zoologico", "zoo", "parque", "zapotal"])
+    ):
+        es_historia = True
+
     # Obras y libros de Don Miguel Álvarez del Toro
     pide_libros_miguel = (
         ("libro" in preg_norm or "libros" in preg_norm or "book" in preg_norm or "books" in preg_norm)
@@ -463,10 +470,10 @@ def analizar_intencion(pregunta):
         return {"ruta": "mysql", "entidad": "servicio", "tipo": "recorrido_nocturno"}
 
     if any(coincide_palabra_clave(t, pregunta, lemas_usuario) for t in [
-        "tour guiado", "tours guiados", "recorrido guiado", "recorridos guiados", "visita guiada",
+        "tour guiado", "tours guiados", "recorrido guiado", "recorridos guiados", "visita guiada", "visitas guiadas",
         "guia diurno", "guia", "guiado", "contratar un guia", "contratar a un guia", "contratar guia",
         "guia durante el dia", "nos explique el recorrido", "explicar el recorrido",
-        "alguien que nos explique", "asignar alguien", "explique los animales", "guided tour", "day tour"
+        "alguien que nos explique", "asignar alguien", "explique los animales", "guided tour", "guided tours", "day tour"
     ]):
         return {"ruta": "mysql", "entidad": "servicio", "tipo": "guiado_diurno"}
 
@@ -485,6 +492,16 @@ def analizar_intencion(pregunta):
         return {"ruta": "mysql", "entidad": "regla", "tipo": "alimentar_animales"}
     if any(t in preg_norm for t in ["tocar animales", "puedo tocar", "se puede tocar", "acariciar", "meto la mano", "meter la mano", "muerde", "mordedura"]):
         return {"ruta": "mysql", "entidad": "regla", "tipo": "tocar_animales"}
+    if any(t in preg_norm for t in [
+        "salir de los andadores", "salirse de los andadores", "salir del andador", "salirse del andador",
+        "salirse del camino", "salir del camino", "cruzar barandal", "cruzar el barandal", "cruzar la baranda",
+        "brincar el barandal", "brincar la cerca"
+    ]):
+        return {"ruta": "mysql", "entidad": "regla", "tipo": "andadores"}
+
+    # Consultas explícitas sobre estacionamiento (evitan caer en ubicacion/general por la palabra 'donde')
+    if re.search(r'\b(estacionamiento|parqueo|aparcar|estacionar|dejan\s+los\s+carros|dejar\s+el\s+carro|dejar\s+el\s+coche|parking)\b', preg_norm):
+        return {"ruta": "mysql", "entidad": "ubicacion", "tipo": "estacionamiento"}
 
     # Preguntas simultáneas de apertura y cierre / salida -> horario general
     if any(op in preg_norm for op in ["abren", "abre", "apertura", "open", "opens", "a que hora abren"]) and any(cl in preg_norm for cl in ["cierran", "cierra", "cierre", "salir", "salen", "salida", "close", "closes", "exit", "salir del parque"]):
@@ -503,8 +520,22 @@ def analizar_intencion(pregunta):
     ]
     tiene_intencion_costo = any(coincide_palabra_clave(t, pregunta, lemas_usuario) for t in terminos_costo_explicito)
 
+    # Evitar clasificar en 'boleto' si pregunta por comida, restaurantes, cafetería, estacionamiento o externos sin pedir boleto/entrada
+    terminos_consumo_o_externo = [
+        "afuera", "fuera del", "fuera de", "comer", "restaurante", "restaurantes",
+        "cafeteria", "cafeterias", "alimentos", "menu", "estacionamiento", "parqueo"
+    ]
+    terminos_acceso_explicito = [
+        "boleto", "boletos", "entrada", "entradas", "acceso", "admision",
+        "ticket", "tickets", "admission", "taquilla", "pase", "pases"
+    ]
+    es_consumo_externo_sin_entrada = (
+        any(re.search(rf'\b{re.escape(tc)}\b', preg_norm) for tc in terminos_consumo_o_externo)
+        and not any(re.search(rf'\b{re.escape(ta)}\b', preg_norm) for ta in terminos_acceso_explicito)
+    )
+
     # Preguntas combinadas de boletos adulto y niño -> boleto general (solo si hay intención explícita de costo/boleto)
-    if tiene_intencion_costo and any(ad in preg_norm for ad in ["adulto", "adultos", "adult", "adults"]) and any(ch in preg_norm for ch in ["nino", "ninos", "nina", "ninas", "menor", "menores", "child", "children", "kid", "kids"]):
+    if not es_consumo_externo_sin_entrada and tiene_intencion_costo and any(ad in preg_norm for ad in ["adulto", "adultos", "adult", "adults"]) and any(ch in preg_norm for ch in ["nino", "ninos", "nina", "ninas", "menor", "menores", "child", "children", "kid", "kids"]):
         return {"ruta": "mysql", "entidad": "boleto", "tipo": "general"}
 
     # Visitantes de otros estados / foráneos / turistas
@@ -531,7 +562,9 @@ def analizar_intencion(pregunta):
     if any(t in preg_norm for t in ["tienda", "recuerdos", "playeras", "llaveros", "artesanias", "souvenirs"]):
         return {"ruta": "mysql", "entidad": "horario", "tipo": "tienda"}
 
-    if any(t in preg_norm for t in ["venden comida", "a que hora comen", "donde comer", "restaurantes", "kioscos", "comida alla adentro"]):
+    if any(t in preg_norm for t in ["venden comida", "a que hora comen", "donde comer", "restaurantes", "kioscos", "comida alla adentro"]) and not any(
+        ext in preg_norm for ext in ["afuera", "fuera del", "fuera de"]
+    ):
         return {"ruta": "mysql", "entidad": "horario", "tipo": "comida"}
 
     # Llegada tardía / límite de venta de boletos en taquilla -> horario de cierre (16:00) y salida (18:00)
@@ -543,7 +576,7 @@ def analizar_intencion(pregunta):
     mejor_subtipo = None
     max_score = 0
 
-    es_consulta_boleto = any(coincide_palabra_clave(p, pregunta, lemas_usuario) for p in palabras_fuertes_boleto)
+    es_consulta_boleto = (not es_consumo_externo_sin_entrada) and any(coincide_palabra_clave(p, pregunta, lemas_usuario) for p in palabras_fuertes_boleto)
     es_consulta_regla = any(coincide_palabra_clave(p, pregunta, lemas_usuario) for p in palabras_fuertes_regla)
 
     entidades_a_evaluar = list(MAPA_SUBTIPOS.keys())
@@ -555,6 +588,8 @@ def analizar_intencion(pregunta):
         entidades_a_evaluar.insert(0, "regla")
 
     for entidad in entidades_a_evaluar:
+        if entidad == "boleto" and es_consumo_externo_sin_entrada:
+            continue
         subtipos = MAPA_SUBTIPOS.get(entidad, {})
         for sub_tipo, terminos in subtipos.items():
             if sub_tipo == "general":
@@ -611,6 +646,8 @@ def analizar_intencion(pregunta):
     else:
         for entidad, palabras_clave in INTENCIONES_LOGISTICA.items():
             if entidad == "regla" and es_consulta_fauna_catalogo:
+                continue
+            if entidad == "boleto" and es_consumo_externo_sin_entrada:
                 continue
             for palabra in palabras_clave:
                 if coincide_palabra_clave(palabra, pregunta, lemas_usuario):

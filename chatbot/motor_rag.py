@@ -258,6 +258,12 @@ def es_consulta_historia(pregunta):
         return True
     if ("originally" in pregunta_normalizada or "originalmente" in pregunta_normalizada) and ("located" in pregunta_normalizada or "ubicado" in pregunta_normalizada or "donde" in pregunta_normalizada or "where" in pregunta_normalizada):
         return True
+    if (
+        any(m in pregunta_normalizada for m in ["estaba", "ubicaba", "encontraba", "mudo", "traslado", "anteriormente", "primer zoologico", "antes de el zapotal", "antes del zapotal"])
+        and any(a in pregunta_normalizada for a in ["antes", "anteriormente", "mudo", "traslado", "primer", "zapotal"])
+        and any(z in pregunta_normalizada for z in ["zoomat", "zoologico", "zoo", "parque", "zapotal"])
+    ):
+        return True
     if "zapotal" in pregunta_normalizada and ("traslado" in pregunta_normalizada or "ano" in pregunta_normalizada or "year" in pregunta_normalizada or "sueltos" in pregunta_normalizada):
         return True
     if ("costo" in pregunta_normalizada or "cost" in pregunta_normalizada or "albanil" in pregunta_normalizada or "construir" in pregunta_normalizada or "build" in pregunta_normalizada) and ("1942" in pregunta_normalizada or "original" in pregunta_normalizada):
@@ -271,11 +277,15 @@ def es_consulta_historia(pregunta):
 
 def _detectar_especie_especifica_compuesta(pregunta_normalizada):
     """Detecta coincidencia directa de una especie específica compuesta o nombre científico."""
-    # 0. Sinónimos regionales especiales registrados (ej. Sapo de rebaño / Chaac -> Sapo borracho)
+    # 0. Sinónimos regionales especiales registrados (ej. Sapo de rebaño / Chaac -> Sapo borracho; Cigüeñón -> Cigueñon)
     if "sapo borracho" in ESPECIES_CONOCIDAS:
         for alias in ("sapo borracho", "sapo de rebano", "sapo excavador", "rhinophrynus dorsalis", "rhinophrynus", "chaac"):
             if re.search(rf'\b{re.escape(alias)}\b', pregunta_normalizada):
                 return ESPECIES_CONOCIDAS["sapo borracho"]
+    if "ciguenon" in ESPECIES_CONOCIDAS:
+        for alias in ("ciguenon", "tantalo americano", "ciguena de cabeza pelada", "cabeza seca", "mycteria americana"):
+            if re.search(rf'\b{re.escape(alias)}\b', pregunta_normalizada):
+                return ESPECIES_CONOCIDAS["ciguenon"]
 
     # 1. Búsqueda exacta de nombre común compuesto (2+ palabras) con delimitadores de palabra
     for especie_norm, especie_original in sorted(ESPECIES_CONOCIDAS.items(), key=lambda x: len(x[0]), reverse=True):

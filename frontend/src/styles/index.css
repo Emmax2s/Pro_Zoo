@@ -17,9 +17,11 @@ main {
 }
 
 /* Ensure images never overflow their containers */
-img {
-  max-width: 100%;
-  height: auto;
+@layer base {
+  img {
+    max-width: 100%;
+    height: auto;
+  }
 }
 
 /* ── 60fps Hardware Acceleration & Base Interactions ──────────────────────── */

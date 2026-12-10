@@ -1,5 +1,4 @@
-import { Mail, Phone, MapPin, Clock, Send, Facebook, Instagram, TreePine, Navigation } from "lucide-react";
-import { useState } from "react";
+import { Mail, Phone, MapPin, Clock, Facebook, Instagram, TreePine } from "lucide-react";
 
 function Tiktok({ className }: { className?: string }) {
   return (
@@ -19,19 +18,6 @@ function Tiktok({ className }: { className?: string }) {
 }
 
 export function Contact() {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    subject: "",
-    message: "",
-  });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    alert("Gracias por tu mensaje. Te contactaremos pronto.");
-    setFormData({ name: "", email: "", subject: "", message: "" });
-  };
-
   const contactInfo = [
     {
       icon: Phone,
@@ -92,107 +78,26 @@ export function Contact() {
         <div className="wood-texture-bg h-5 sm:h-6 w-full border-t border-b-2 border-amber-950/80 shadow-md mt-10" />
       </section>
 
-      {/* 2. Form & Contact Details */}
+      {/* 2. Contact Details & Social */}
       <div className="reveal-on-scroll max-w-7xl mx-auto px-4 sm:px-6 py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Formulario */}
-          <div className="lg:col-span-2">
-            <div className="interactive-card bg-white rounded-3xl shadow-xl p-8 md:p-10 border-2 border-[#e2d5bd] hover:border-amber-600/30 transition-colors duration-300 will-change-transform">
-              <h2 className="font-adventure text-3xl sm:text-4xl text-[#2b1810] mb-8">
-                {"Envíanos un Mensaje"}
-              </h2>
-              <form onSubmit={handleSubmit} className="space-y-7">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <label className="block text-base font-extrabold text-stone-900 mb-2">
-                      {"Nombre Completo *"}
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full px-5 py-4 border-2 border-amber-900/20 rounded-2xl focus:ring-4 focus:ring-amber-500 focus:border-amber-700 text-base font-semibold bg-[#fcfaf5] transition-all duration-200"
-                      placeholder="Tu nombre completo"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-base font-extrabold text-stone-900 mb-2">
-                      {"Email *"}
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-5 py-4 border-2 border-amber-900/20 rounded-2xl focus:ring-4 focus:ring-amber-500 focus:border-amber-700 text-base font-semibold bg-[#fcfaf5] transition-all duration-200"
-                      placeholder="tu@email.com"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-base font-extrabold text-stone-900 mb-2">
-                    {"Asunto *"}
-                  </label>
-                  <select
-                    required
-                    value={formData.subject}
-                    onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                    className="w-full px-5 py-4 border-2 border-amber-900/20 rounded-2xl focus:ring-4 focus:ring-amber-500 focus:border-amber-700 text-base font-semibold bg-[#fcfaf5] transition-all duration-200"
-                  >
-                    <option value="">{"Selecciona un asunto"}</option>
-                    <option value="informacion">{"Información General"}</option>
-                    <option value="visita-escolar">{"Visita Escolar"}</option>
-                    <option value="donacion">{"Donaciones"}</option>
-                    <option value="voluntariado">{"Voluntariado"}</option>
-                    <option value="quejas">{"Quejas y Sugerencias"}</option>
-                    <option value="otro">{"Otro"}</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-base font-extrabold text-stone-900 mb-2">
-                    {"Mensaje *"}
-                  </label>
-                  <textarea
-                    required
-                    value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    rows={6}
-                    className="w-full px-5 py-4 border-2 border-amber-900/20 rounded-2xl focus:ring-4 focus:ring-amber-500 focus:border-amber-700 resize-none text-base font-medium bg-[#fcfaf5] transition-all duration-200"
-                    placeholder="Escribe tu mensaje aquí..."
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full wood-texture-bg text-amber-200 hover:text-white py-4.5 rounded-2xl font-adventure text-lg border-2 border-amber-600 shadow-xl hover:shadow-2xl hover:-translate-y-1 hover:scale-102 active:translate-y-0.5 active:scale-98 transition-all duration-200 flex items-center justify-center gap-3 wood-button-shadow cursor-pointer will-change-transform"
-                >
-                  <Send className="w-5 h-5 text-amber-400 group-hover:translate-x-1 transition-transform" />
-                  <span>{"Enviar Mensaje"}</span>
-                </button>
-              </form>
-            </div>
-          </div>
-
-          {/* Contact Cards & Social */}
-          <div className="space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
+          {/* Contact Cards */}
+          <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-6">
             {contactInfo.map((info, index) => (
               <div
                 key={index}
-                className="interactive-card bg-white rounded-3xl shadow-lg p-6 border-2 border-[#e2d5bd] hover:-translate-y-1.5 hover:shadow-xl hover:border-amber-500/40 transition-all duration-200 will-change-transform group"
+                className="interactive-card bg-white rounded-3xl shadow-lg p-6 md:p-7 border-2 border-[#e2d5bd] hover:-translate-y-1.5 hover:shadow-xl hover:border-amber-500/40 transition-all duration-200 will-change-transform group flex items-center"
               >
-                <div className="flex items-start gap-4">
+                <div className="flex items-start gap-4 min-w-0">
                   <div className="wood-texture-bg p-3.5 rounded-2xl text-amber-200 border border-amber-600 shadow-sm shrink-0 group-hover:scale-110 transition-transform duration-200">
                     <info.icon className="w-6 h-6" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <h3 className="font-adventure text-xl text-[#2b1810] mb-1">{info.title}</h3>
                     {info.details.filter(Boolean).map((detail, idx) => (
-                      <p key={idx} className="text-stone-700 text-base font-medium">
+                      <p key={idx} className="text-stone-700 text-base font-medium break-words">
                         {info.links && info.links[idx] ? (
-                          <a href={info.links[idx]} className="text-amber-900 font-bold hover:underline">
+                          <a href={info.links[idx]} className="text-amber-900 font-bold hover:underline break-all">
                             {detail}
                           </a>
                         ) : (
@@ -204,11 +109,13 @@ export function Contact() {
                 </div>
               </div>
             ))}
+          </div>
 
-            {/* Redes Oficiales */}
-            <div className="wood-texture-bg rounded-3xl shadow-2xl p-7 text-amber-100 border-2 border-amber-600 hover:border-amber-500 transition-colors duration-300">
+          {/* Redes Oficiales */}
+          <div className="wood-texture-bg rounded-3xl shadow-2xl p-7 md:p-8 text-amber-100 border-2 border-amber-600 hover:border-amber-500 transition-colors duration-300 flex flex-col justify-between">
+            <div>
               <h3 className="font-adventure text-2xl text-amber-200 mb-2">{"Síguenos en Redes Sociales"}</h3>
-              <p className="text-amber-100/90 text-sm mb-5 font-medium">
+              <p className="text-amber-100/90 text-sm mb-6 font-medium">
                 {"Sigue las redes oficiales de ZooMAT"}
               </p>
               <div className="flex gap-4">
@@ -240,10 +147,10 @@ export function Contact() {
                   <Instagram className="w-6 h-6" />
                 </a>
               </div>
-              <p className="text-amber-200/90 text-xs mt-5 font-medium">
-                {"Comparte tus fotos con #ZooMAT"}
-              </p>
             </div>
+            <p className="text-amber-200/90 text-xs mt-6 font-medium">
+              {"Comparte tus fotos con #ZooMAT"}
+            </p>
           </div>
         </div>
       </div>

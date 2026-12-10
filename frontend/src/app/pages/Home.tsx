@@ -370,11 +370,11 @@ export function Home() {
                   key={animal.id}
                   className="interactive-card bg-white rounded-2xl overflow-hidden border-2 border-[#e6dbc7] shadow-md hover:shadow-xl hover:border-amber-400 transition-all duration-300 group flex flex-col"
                 >
-                  <div className="relative h-60 overflow-hidden bg-stone-900">
+                  <div className="relative h-72 sm:h-80 overflow-hidden bg-stone-900">
                     <img
                       src={animal.image}
                       alt={animal.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="card-badge absolute top-3 left-3 bg-stone-950/80 backdrop-blur-md text-amber-300 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border border-amber-400/30">
                       {animal.status}
@@ -460,6 +460,7 @@ export function Home() {
                   allowFullScreen
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
+                  {...({ credentialless: "" } as Record<string, string>)}
                 />
               </div>
             </div>

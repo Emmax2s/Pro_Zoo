@@ -1,0 +1,2 @@
+-- No se cargan catálogos de ejemplo.
+-- Las especies deben registrarse desde el panel administrativo.

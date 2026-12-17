@@ -1,0 +1,158 @@
+{
+    "Nodo_Aviario": {
+        "puntuacion": -8,
+        "veces_visitado": 16
+    },
+    "Nodo_Tapir_2": {
+        "puntuacion": -6,
+        "veces_visitado": 8
+    },
+    "Nodo_Aguililla_Negra": {
+        "puntuacion": -7,
+        "veces_visitado": 9
+    },
+    "Nodo_Griz\u00f3n_2": {
+        "puntuacion": -6,
+        "veces_visitado": 8
+    },
+    "Nodo_Caracara": {
+        "puntuacion": -6,
+        "veces_visitado": 8
+    },
+    "Nodo_Cocodrilo": {
+        "puntuacion": -6,
+        "veces_visitado": 8
+    },
+    "Nodo_Casa_Nocturna": {
+        "puntuacion": -8,
+        "veces_visitado": 14
+    },
+    "Nodo_Aves_Acuaticas": {
+        "puntuacion": -4,
+        "veces_visitado": 10
+    },
+    "Nodo_Museo_Zoologico": {
+        "puntuacion": -8,
+        "veces_visitado": 10
+    },
+    "Nodo_Tapir": {
+        "puntuacion": -1,
+        "veces_visitado": 1
+    },
+    "Nodo_Aguila_Arpia": {
+        "puntuacion": -3,
+        "veces_visitado": 3
+    },
+    "Nodo_Zopilote_Rey": {
+        "puntuacion": -4,
+        "veces_visitado": 4
+    },
+    "Nodo_Aguila_Tirana": {
+        "puntuacion": -5,
+        "veces_visitado": 5
+    },
+    "Nodo_Tucan_Amarillo": {
+        "puntuacion": -3,
+        "veces_visitado": 3
+    },
+    "Nodo_Aguila_Coliblanca": {
+        "puntuacion": -5,
+        "veces_visitado": 5
+    },
+    "Nodo_Aguila_de_penacho": {
+        "puntuacion": -4,
+        "veces_visitado": 4
+    },
+    "Nodo_Perico_Verde_Centroamericano": {
+        "puntuacion": -2,
+        "veces_visitado": 2
+    },
+    "Nodo_Oso_Hormiguero": {
+        "puntuacion": -3,
+        "veces_visitado": 3
+    },
+    "Nodo_Vivario": {
+        "puntuacion": -3,
+        "veces_visitado": 3
+    },
+    "Nodo_Herpentario_de_Monta\u00f1a": {
+        "puntuacion": -5,
+        "veces_visitado": 7
+    },
+    "Nodo_Tucan_Verde": {
+        "puntuacion": -2,
+        "veces_visitado": 2
+    },
+    "Nodo_Jabali_de_Collar": {
+        "puntuacion": -1,
+        "veces_visitado": 1
+    },
+    "Nodo_Tucan_Collarejo": {
+        "puntuacion": -2,
+        "veces_visitado": 2
+    },
+    "Nodo_Hocofais\u00e1n": {
+        "puntuacion": -2,
+        "veces_visitado": 2
+    },
+    "Nodo_Chachalaca_Oliv\u00e1cea": {
+        "puntuacion": -2,
+        "veces_visitado": 2
+    },
+    "Nodo_Chachalaca_Vientre_Blanco": {
+        "puntuacion": -2,
+        "veces_visitado": 2
+    },
+    "Nodo_Chachalaca_Copetona": {
+        "puntuacion": -2,
+        "veces_visitado": 2
+    },
+    "Nodo_Tecolot\u00f3n": {
+        "puntuacion": -1,
+        "veces_visitado": 1
+    },
+    "Nodo_Cuervo": {
+        "puntuacion": -1,
+        "veces_visitado": 1
+    },
+    "Nodo_Cojolita": {
+        "puntuacion": -1,
+        "veces_visitado": 1
+    },
+    "Nodo_Guacamaya_Verde": {
+        "puntuacion": -1,
+        "veces_visitado": 1
+    },
+    "Nodo_Guacamaya_Roja": {
+        "puntuacion": -2,
+        "veces_visitado": 2
+    },
+    "Nodo_Jabali_de_Collar2": {
+        "puntuacion": -1,
+        "veces_visitado": 1
+    },
+    "Nodo_Quetzal": {
+        "puntuacion": -2,
+        "veces_visitado": 2
+    },
+    "Nodo_B\u00faho_Cornudo": {
+        "puntuacion": -2,
+        "veces_visitado": 2
+    },
+    "Nodo_Eloderma_Negro": {
+        "puntuacion": -4,
+        "veces_visitado": 4
+    },
+    "Nodo_Iguanas": {
+        "puntuacion": -4,
+        "veces_visitado": 4
+    },
+    "Nodo_Herpentario_Tropical": {
+        "puntuacion": -4,
+        "veces_visitado": 4
+    },
+    "Nodo_Arca_de_Anfibios": {
+        "puntuacion": -7,
+        "veces_visitado": 9
+    }
+}

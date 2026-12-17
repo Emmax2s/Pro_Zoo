@@ -1,0 +1,786 @@
+{
+	"aristas": [
+		{
+			"destino": "Nodo_Jaguar_Negro",
+			"distancia": 50.18,
+			"origen": "Nodo_Descanso_Sendero_del_Jaguar"
+		},
+		{
+			"destino": "Nodo_Jaguar2",
+			"distancia": 6.2,
+			"origen": "Nodo_Jaguar_Negro"
+		},
+		{
+			"destino": "Nodo_Entrada",
+			"distancia": 61.15,
+			"origen": "Nodo_Sanitarios plaza morfo"
+		},
+		{
+			"destino": "Nodo_Cocodrilo",
+			"distancia": 70.96,
+			"origen": "Nodo_Entrada"
+		},
+		{
+			"destino": "Descanso_cocodrilos",
+			"distancia": 16.91,
+			"origen": "Nodo_Cocodrilo"
+		},
+		{
+			"destino": "Nodo_Aviario",
+			"distancia": 75.52,
+			"origen": "Descanso_cocodrilos"
+		},
+		{
+			"destino": "Nodo_Casa_Nocturna",
+			"distancia": 61.34,
+			"origen": "Nodo_Aviario"
+		},
+		{
+			"destino": "Nodo_Vivario",
+			"distancia": 23.01,
+			"origen": "Nodo_Casa_Nocturna"
+		},
+		{
+			"destino": "Nodo_Museo_Zoologico",
+			"distancia": 33.33,
+			"origen": "Nodo_Vivario"
+		},
+		{
+			"destino": "Nodo_PlazaMonos",
+			"distancia": 191.04,
+			"origen": "Nodo_Museo_Zoologico"
+		},
+		{
+			"destino": "Nodo_Cafeteria_PlazaMonos",
+			"distancia": 63.24,
+			"origen": "Nodo_PlazaMonos"
+		},
+		{
+			"destino": "Nodo_Herpentario_de_Montaña",
+			"distancia": 6.75,
+			"origen": "Nodo_Cafeteria_PlazaMonos"
+		},
+		{
+			"destino": "Nodo_Zopilote_Rey",
+			"distancia": 133.84,
+			"origen": "Nodo_Herpentario_de_Montaña"
+		},
+		{
+			"destino": "Nodo_Aguila_de_penacho",
+			"distancia": 28.88,
+			"origen": "Nodo_Zopilote_Rey"
+		},
+		{
+			"destino": "Nodo_Aguila_Tirana",
+			"distancia": 6.18,
+			"origen": "Nodo_Aguila_de_penacho"
+		},
+		{
+			"destino": "Nodo_Aguila_Coliblanca",
+			"distancia": 1.69,
+			"origen": "Nodo_Aguila_Tirana"
+		},
+		{
+			"destino": "Nodo_Descanso_Avesacuaticas1",
+			"distancia": 31.93,
+			"origen": "Nodo_Aguila_Coliblanca"
+		},
+		{
+			"destino": "Nodo_Aves_Acuaticas",
+			"distancia": 11.33,
+			"origen": "Nodo_Descanso_Avesacuaticas1"
+		},
+		{
+			"destino": "Nodo_Eloderma_Negro",
+			"distancia": 33.12,
+			"origen": "Nodo_Aves_Acuaticas"
+		},
+		{
+			"destino": "Nodo_Iguanas",
+			"distancia": 15.89,
+			"origen": "Nodo_Eloderma_Negro"
+		},
+		{
+			"destino": "Nodo_Herpentario_Tropical",
+			"distancia": 16.97,
+			"origen": "Nodo_Iguanas"
+		},
+		{
+			"destino": "Nodo_Oso_Hormiguero",
+			"distancia": 10.55,
+			"origen": "Nodo_Herpentario_Tropical"
+		},
+		{
+			"destino": "Nodo_Descanso_Oso_Hormiguero",
+			"distancia": 17.91,
+			"origen": "Nodo_Oso_Hormiguero"
+		},
+		{
+			"destino": "Nodo_Descanso_Abejas_Nativas",
+			"distancia": 11.13,
+			"origen": "Nodo_Descanso_Oso_Hormiguero"
+		},
+		{
+			"destino": "Nodo_Abejas_Nativas",
+			"distancia": 22.75,
+			"origen": "Nodo_Descanso_Abejas_Nativas"
+		},
+		{
+			"destino": "Nodo_Jabali_de_Collar",
+			"distancia": 58.47,
+			"origen": "Nodo_Abejas_Nativas"
+		},
+		{
+			"destino": "Nodo_Descanso_Guacamaya_Roja",
+			"distancia": 45.32,
+			"origen": "Nodo_Jabali_de_Collar"
+		},
+		{
+			"destino": "Nodo_Guacamaya_Roja",
+			"distancia": 0.58,
+			"origen": "Nodo_Descanso_Guacamaya_Roja"
+		},
+		{
+			"destino": "Nodo_Jabali_de_Collar2",
+			"distancia": 12.67,
+			"origen": "Nodo_Guacamaya_Roja"
+		},
+		{
+			"destino": "Nodo_Tigrillo",
+			"distancia": 36.08,
+			"origen": "Nodo_Jabali_de_Collar2"
+		},
+		{
+			"destino": "Nodo_Quetzal",
+			"distancia": 17.43,
+			"origen": "Nodo_Tigrillo"
+		},
+		{
+			"destino": "Nodo_Descanso_Quetzal",
+			"distancia": 28.2,
+			"origen": "Nodo_Quetzal"
+		},
+		{
+			"destino": "Nodo_Búho_Cornudo",
+			"distancia": 3.48,
+			"origen": "Nodo_Descanso_Quetzal"
+		},
+		{
+			"destino": "Nodo_Nutria2",
+			"distancia": 31.82,
+			"origen": "Nodo_Búho_Cornudo"
+		},
+		{
+			"destino": "Nodo_Arca_de_Anfibios",
+			"distancia": 22.8,
+			"origen": "Nodo_Nutria"
+		},
+		{
+			"destino": "Nodo_Zenzo",
+			"distancia": 14.69,
+			"origen": "Nodo_Arca_de_Anfibios"
+		},
+		{
+			"destino": "Nodo_Aguililla_Caminera",
+			"distancia": 40.44,
+			"origen": "Nodo_Zenzo"
+		},
+		{
+			"destino": "Nodo_Gavilán_Gris",
+			"distancia": 41.98,
+			"origen": "Nodo_Aguililla_Caminera"
+		},
+		{
+			"destino": "Nodo_Grizón",
+			"distancia": 23.98,
+			"origen": "Nodo_Gavilán_Gris"
+		},
+		{
+			"destino": "Nodo_Pavo_Ocelado",
+			"distancia": 42.79,
+			"origen": "Nodo_Grizón"
+		},
+		{
+			"destino": "Nodo_Jaula_Vacia",
+			"distancia": 44.51,
+			"origen": "Nodo_Pavo_Ocelado"
+		},
+		{
+			"destino": "Nodo_Ocelote",
+			"distancia": 12.1,
+			"origen": "Nodo_Jaula_Vacia"
+		},
+		{
+			"destino": "Nodo_Puma",
+			"distancia": 37.88,
+			"origen": "Nodo_Ocelote"
+		},
+		{
+			"destino": "Nodo_Jaguar",
+			"distancia": 33.45,
+			"origen": "Nodo_Puma"
+		},
+		{
+			"destino": "Nodo_Guacamaya_Verde",
+			"distancia": 30.34,
+			"origen": "Nodo_Jaguar"
+		},
+		{
+			"destino": "Nodo_Descanso_Jaguar_2",
+			"distancia": 8.78,
+			"origen": "Nodo_Guacamaya_Verde"
+		},
+		{
+			"destino": "Nodo_Caracara",
+			"distancia": 237.85,
+			"origen": "Nodo_Descanso_Jaguar_1"
+		},
+		{
+			"destino": "Nodo_Grizón_2",
+			"distancia": 32.38,
+			"origen": "Nodo_Caracara"
+		},
+		{
+			"destino": "Nodo_Aguililla_Negra",
+			"distancia": 31.94,
+			"origen": "Nodo_Grizón_2"
+		},
+		{
+			"destino": "Nodo_Tapir_2",
+			"distancia": 5.34,
+			"origen": "Nodo_Aguililla_Negra"
+		},
+		{
+			"destino": "Nodo_Fin_de_recorrido",
+			"distancia": 64.71,
+			"origen": "Nodo_Tapir_2"
+		},
+		{
+			"destino": "Nodo_Salida",
+			"distancia": 100.71,
+			"origen": "Nodo_Fin_de_recorrido"
+		},
+		{
+			"destino": "Nodo_Cojolita",
+			"distancia": 19.69,
+			"origen": "Nodo_Guacamaya_Verde"
+		},
+		{
+			"destino": "Nodo_Cuervo",
+			"distancia": 20.4,
+			"origen": "Nodo_Cojolita"
+		},
+		{
+			"destino": "Nodo_Tecolotón",
+			"distancia": 62.35,
+			"origen": "Nodo_Cuervo"
+		},
+		{
+			"destino": "Nodo_Tapir",
+			"distancia": 0.48,
+			"origen": "Nodo_Tecolotón"
+		},
+		{
+			"destino": "Nodo_Aguila_Arpia",
+			"distancia": 86.28,
+			"origen": "Nodo_Tapir"
+		},
+		{
+			"destino": "Nodo_Descanso_Aguila_Arpia",
+			"distancia": 17.82,
+			"origen": "Nodo_Aguila_Arpia"
+		},
+		{
+			"destino": "Nodo_Cafeterias",
+			"distancia": 56.7,
+			"origen": "Nodo_Descanso_Aguila_Arpia"
+		},
+		{
+			"destino": "Nodo_Descanso_Jaguar_1",
+			"distancia": 57,
+			"origen": "Nodo_Cafeterias"
+		},
+		{
+			"destino": "Nodo_Tucan_Amarillo",
+			"distancia": 26.87,
+			"origen": "Nodo_Aguila_Arpia"
+		},
+		{
+			"destino": "Nodo_Perico_Verde_Centroamericano",
+			"distancia": 0.52,
+			"origen": "Nodo_Tucan_Amarillo"
+		},
+		{
+			"destino": "Nodo_Tucan_Verde",
+			"distancia": 0.99,
+			"origen": "Nodo_Perico_Verde_Centroamericano"
+		},
+		{
+			"destino": "Nodo_Tucan_Collarejo",
+			"distancia": 1.06,
+			"origen": "Nodo_Tucan_Verde"
+		},
+		{
+			"destino": "Nodo_Hocofaisán",
+			"distancia": 13.23,
+			"origen": "Nodo_Tucan_Collarejo"
+		},
+		{
+			"destino": "Nodo_Chachalaca_Olivácea",
+			"distancia": 21.12,
+			"origen": "Nodo_Hocofaisán"
+		},
+		{
+			"destino": "Nodo_Chachalaca_Vientre_Blanco",
+			"distancia": 1.79,
+			"origen": "Nodo_Chachalaca_Olivácea"
+		},
+		{
+			"destino": "Nodo_Chachalaca_Copetona",
+			"distancia": 1.84,
+			"origen": "Nodo_Chachalaca_Vientre_Blanco"
+		},
+		{
+			"destino": "Nodo_Jaguar_Negro",
+			"distancia": 58.47,
+			"origen": "Nodo_Chachalaca_Copetona"
+		},
+		{
+			"destino": "Nodo_Herpentario_de_Montaña",
+			"distancia": 24.77,
+			"origen": "Nodo_PlazaMonos"
+		},
+		{
+			"destino": "Nodo_Guacamaya_Roja",
+			"distancia": 6.44,
+			"origen": "Nodo_Descanso_Guacamaya_Roja"
+		},
+		{
+			"destino": "Nodo_Descanso_Quetzal",
+			"distancia": 5.67,
+			"origen": "Nodo_Quetzal"
+		},
+		{
+			"destino": "Nodo_Búho_Cornudo",
+			"distancia": 7.67,
+			"origen": "Nodo_Descanso_Quetzal"
+		},
+		{
+			"destino": "Nodo_Guacamaya_Verde",
+			"distancia": 8.35,
+			"origen": "Nodo_Descanso_Jaguar_2"
+		},
+		{
+			"destino": "Descanso_cocodrilos",
+			"distancia": 35.36,
+			"origen": "Nodo_Entrada"
+		},
+		{
+			"destino": "Nodo_Zonas de picnic1",
+			"distancia": 77.27,
+			"origen": "Descanso_cocodrilos"
+		},
+		{
+			"destino": "Nodo_Entrada",
+			"distancia": 1.54,
+			"origen": "Nodo_Salida"
+		},
+		{
+			"destino": "Nodo_Zonas de picnic1",
+			"distancia": 20.67,
+			"origen": "Nodo_Museo_Zoologico"
+		},
+		{
+			"destino": "Nodo_Zenzo",
+			"distancia": 2.71,
+			"origen": "Nodo_Arca_de_Anfibios"
+		},
+		{
+			"destino": "Nodo_Herpentario_de_Montaña",
+			"distancia": 70.92,
+			"origen": "Nodo_Zopilote_Rey"
+		},
+		{
+			"destino": "Nodo_Cafeteria_PlazaMonos",
+			"distancia": 1.42,
+			"origen": "Nodo_Herpentario_de_Montaña"
+		},
+		{
+			"destino": "Nodo_Aguila_Tirana",
+			"distancia": 17.12,
+			"origen": "Nodo_Zopilote_Rey"
+		},
+		{
+			"destino": "Nodo_Aguila_Coliblanca",
+			"distancia": 1.51,
+			"origen": "Nodo_Aguila_Tirana"
+		},
+		{
+			"destino": "Nodo_Aguila_Coliblanca",
+			"distancia": 1.49,
+			"origen": "Nodo_Aguila_Tirana"
+		},
+		{
+			"destino": "Nodo_Aguila_Tirana",
+			"distancia": 2.04,
+			"origen": "Nodo_Aguila_Coliblanca"
+		},
+		{
+			"destino": "Nodo_Aguila_de_penacho",
+			"distancia": 3.64,
+			"origen": "Nodo_Aguila_Tirana"
+		},
+		{
+			"destino": "Nodo_Aguila_Tirana",
+			"distancia": 5.91,
+			"origen": "Nodo_Aguila_de_penacho"
+		},
+		{
+			"destino": "Nodo_Aguila_Coliblanca",
+			"distancia": 1.87,
+			"origen": "Nodo_Aguila_Tirana"
+		},
+		{
+			"destino": "Nodo_Iguanas",
+			"distancia": 12.18,
+			"origen": "Nodo_Eloderma_Negro"
+		},
+		{
+			"destino": "Nodo_Oso_Hormiguero",
+			"distancia": 15.54,
+			"origen": "Nodo_Iguanas"
+		},
+		{
+			"destino": "Nodo_Guacamaya_Roja",
+			"distancia": 10.37,
+			"origen": "Nodo_Jabali_de_Collar2"
+		},
+		{
+			"destino": "Nodo_Nutria",
+			"distancia": 37.2,
+			"origen": "Nodo_Sanitarios Nutrias"
+		},
+		{
+			"destino": "Nodo_Nutria",
+			"distancia": 23.15,
+			"origen": "Nodo_Arca_de_Anfibios"
+		},
+		{
+			"destino": "Nodo_Jaguar",
+			"distancia": 26.81,
+			"origen": "Nodo_Puma"
+		},
+		{
+			"destino": "Nodo_Jaguar2",
+			"distancia": 9.88,
+			"origen": "Nodo_Jaguar_Negro"
+		},
+		{
+			"destino": "Nodo_Descanso_Jaguar",
+			"distancia": 1.29,
+			"origen": "Nodo_Jaguar2"
+		}
+	],
+	"nodos": {
+		"Descanso_cocodrilos": {
+			"x": -89.89,
+			"z": -3.07
+		},
+		"Nodo_Abejas_Nativas": {
+			"x": -173.67,
+			"z": 256.94
+		},
+		"Nodo_Aguila_Arpia": {
+			"x": 120.12,
+			"z": 311.73
+		},
+		"Nodo_Aguila_Coliblanca": {
+			"x": -253.02,
+			"z": 231.95
+		},
+		"Nodo_Aguila_Tirana": {
+			"x": -254.33,
+			"z": 234.96
+		},
+		"Nodo_Aguila_de_penacho": {
+			"x": -258.35,
+			"z": 241.23
+		},
+		"Nodo_Aguililla_Caminera": {
+			"x": -201.4,
+			"z": 413.54
+		},
+		"Nodo_Aguililla_Negra": {
+			"x": -14.88,
+			"z": 120.63
+		},
+		"Nodo_Arca_de_Anfibios": {
+			"x": -238.81,
+			"z": 426.76
+		},
+		"Nodo_Aves_Acuaticas": {
+			"x": -219.26,
+			"z": 205.98
+		},
+		"Nodo_Aviario": {
+			"x": -101.48,
+			"z": 47.36
+		},
+		"Nodo_Búho_Cornudo": {
+			"x": -209.31,
+			"z": 394.27
+		},
+		"Nodo_Cafeteria_PlazaMonos": {
+			"x": -265.46,
+			"z": 135.48
+		},
+		"Nodo_Cafeterias": {
+			"x": 57.93,
+			"z": 315.44
+		},
+		"Nodo_Caracara": {
+			"x": -22.47,
+			"z": 167.02
+		},
+		"Nodo_Casa_Nocturna": {
+			"x": -130.42,
+			"z": 99.02
+		},
+		"Nodo_Chachalaca_Copetona": {
+			"x": 182.3,
+			"z": 302.46
+		},
+		"Nodo_Chachalaca_Olivácea": {
+			"x": 179.85,
+			"z": 305.18
+		},
+		"Nodo_Chachalaca_Vientre_Blanco": {
+			"x": 181.11,
+			"z": 303.9
+		},
+		"Nodo_Cocodrilo": {
+			"x": -76.3,
+			"z": -14.06
+		},
+		"Nodo_Cojolita": {
+			"x": 7.99,
+			"z": 331.42
+		},
+		"Nodo_Cuervo": {
+			"x": 23.76,
+			"z": 343.21
+		},
+		"Nodo_Descanso_Abejas_Nativas": {
+			"x": -173.08,
+			"z": 233.81
+		},
+		"Nodo_Descanso_Aguila_Arpia": {
+			"x": 104.12,
+			"z": 309.88
+		},
+		"Nodo_Descanso_Avesacuaticas1": {
+			"x": -226.38,
+			"z": 215.26
+		},
+		"Nodo_Descanso_Guacamaya_Roja": {
+			"x": -203.06,
+			"z": 335.85
+		},
+		"Nodo_Descanso_Jaguar": {
+			"x": 220.48,
+			"z": 267.64
+		},
+		"Nodo_Descanso_Jaguar_1": {
+			"x": -4.26,
+			"z": 302.46
+		},
+		"Nodo_Descanso_Jaguar_2": {
+			"x": -4.26,
+			"z": 302.46
+		},
+		"Nodo_Descanso_Oso_Hormiguero": {
+			"x": -173.08,
+			"z": 222.68
+		},
+		"Nodo_Descanso_Quetzal": {
+			"x": -203.27,
+			"z": 391.51
+		},
+		"Nodo_Descanso_Sendero_del_Jaguar": {
+			"x": 226.73,
+			"z": 313.59
+		},
+		"Nodo_Eloderma_Negro": {
+			"x": -194.39,
+			"z": 187.93
+		},
+		"Nodo_Entrada": {
+			"x": -52.24,
+			"z": 9.23
+		},
+		"Nodo_Fin_de_recorrido": {
+			"x": -17.54,
+			"z": 77.96
+		},
+		"Nodo_Gavilán_Gris": {
+			"x": -169.02,
+			"z": 400.26
+		},
+		"Nodo_Grizón": {
+			"x": -161.78,
+			"z": 381.83
+		},
+		"Nodo_Grizón_2": {
+			"x": -6.04,
+			"z": 152.17
+		},
+		"Nodo_Guacamaya_Roja": {
+			"x": -196.16,
+			"z": 335.85
+		},
+		"Nodo_Guacamaya_Verde": {
+			"x": -7.01,
+			"z": 321.75
+		},
+		"Nodo_Herpentario_Tropical": {
+			"x": -164.77,
+			"z": 199.89
+		},
+		"Nodo_Herpentario_de_Montaña": {
+			"x": -267.7,
+			"z": 146.8
+		},
+		"Nodo_Hocofaisán": {
+			"x": 160.98,
+			"z": 315.43
+		},
+		"Nodo_Iguanas": {
+			"x": -181.95,
+			"z": 195.65
+		},
+		"Nodo_Jabali_de_Collar": {
+			"x": -209.15,
+			"z": 293.91
+		},
+		"Nodo_Jabali_de_Collar2": {
+			"x": -204.82,
+			"z": 350.7
+		},
+		"Nodo_Jaguar": {
+			"x": -38.15,
+			"z": 308.19
+		},
+		"Nodo_Jaguar2": {
+			"x": 218.39,
+			"z": 260.28
+		},
+		"Nodo_Jaguar_Negro": {
+			"x": 215.78,
+			"z": 275.74
+		},
+		"Nodo_Jaula_Vacia": {
+			"x": -108.69,
+			"z": 326.08
+		},
+		"Nodo_Museo_Zoologico": {
+			"x": -178.89,
+			"z": 83
+		},
+		"Nodo_Nutria": {
+			"x": -237.03,
+			"z": 398.93
+		},
+		"Nodo_Nutria2": {
+			"x": -237.03,
+			"z": 398.93
+		},
+		"Nodo_Ocelote": {
+			"x": -99.84,
+			"z": 318.26
+		},
+		"Nodo_Oso_Hormiguero": {
+			"x": -170.18,
+			"z": 210.83
+		},
+		"Nodo_Pavo_Ocelado": {
+			"x": -135.01,
+			"z": 357.4
+		},
+		"Nodo_Perico_Verde_Centroamericano": {
+			"x": 147.21,
+			"z": 313.31
+		},
+		"Nodo_PlazaMonos": {
+			"x": -285.01,
+			"z": 118.78
+		},
+		"Nodo_Puma": {
+			"x": -68.23,
+			"z": 317.3
+		},
+		"Nodo_Quetzal": {
+			"x": -187.28,
+			"z": 382.24
+		},
+		"Nodo_Salida": {
+			"x": -47.33,
+			"z": 13.19
+		},
+		"Nodo_Sanitarios Nutrias": {
+			"x": -275.11,
+			"z": 387.52
+		},
+		"Nodo_Sanitarios plaza morfo": {
+			"x": 2.91,
+			"z": -5.89
+		},
+		"Nodo_Sanitarios Águila Arpia": {
+			"x": 72.42,
+			"z": 285.52
+		},
+		"Nodo_Tapir": {
+			"x": 63,
+			"z": 352.29
+		},
+		"Nodo_Tapir_2": {
+			"x": -22.49,
+			"z": 117.74
+		},
+		"Nodo_Tecolotón": {
+			"x": 60.18,
+			"z": 348.87
+		},
+		"Nodo_Tigrillo": {
+			"x": -172.46,
+			"z": 371.28
+		},
+		"Nodo_Tucan_Amarillo": {
+			"x": 145.21,
+			"z": 317.19
+		},
+		"Nodo_Tucan_Collarejo": {
+			"x": 148.54,
+			"z": 317.31
+		},
+		"Nodo_Tucan_Verde": {
+			"x": 146.8,
+			"z": 317.32
+		},
+		"Nodo_Vivario": {
+			"x": -151.06,
+			"z": 91.42
+		},
+		"Nodo_Zenzo": {
+			"x": -231.21,
+			"z": 432.43
+		},
+		"Nodo_Zonas de picnic1": {
+			"x": -154.09,
+			"z": 48.59
+		},
+		"Nodo_Zopilote_Rey": {
+			"x": -271.7,
+			"z": 209.69
+		}
+	}
+}

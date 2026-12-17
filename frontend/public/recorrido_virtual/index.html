@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#065f46">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ZooMAT Virtual">
+    <title>ZooMAT Virtual — Recorrido Interactivo</title>
+
+    <!-- Enlaza el manifest e ícono que Godot genera al exportar -->
+    <link rel="manifest" href="RecorridoVirtual.manifest.json">
+    <link rel="apple-touch-icon" href="RecorridoVirtual.apple-touch-icon.png">
+
+    <style>
+        :root {
+            --emerald-950: #022c22;
+            --emerald-900: #064e3b;
+            --emerald-800: #065f46;
+            --emerald-200: #a7f3d0;
+            --emerald-100: #d1fae5;
+            --emerald-50: #ecfdf5;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            min-height: 100dvh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(155deg, #ecfdf5 0%, #f0fdf4 48%, #d1fae5 100%);
+            color: #ffffff;
+        }
+
+        /* Cartel de madera completo que aloja textos, botones y avisos */
+        .cartel-principal {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            background-image: url('Cartel_Formulario.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            border-radius: 18px;
+            padding: 36px 26px 28px;
+            text-align: center;
+            overflow: hidden;
+            filter: drop-shadow(0 18px 28px rgba(6, 78, 59, 0.28));
+        }
+
+        /* Sutil sombreado interno para garantizar lectura cómoda sobre la madera */
+        .cartel-principal::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                180deg,
+                rgba(42, 20, 4, 0.24) 0%,
+                rgba(42, 20, 4, 0.14) 50%,
+                rgba(42, 20, 4, 0.34) 100%
+            );
+            pointer-events: none;
+        }
+
+        .contenido {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 1.95rem;
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+            margin-bottom: 12px;
+            text-shadow:
+                -1px -1px 0 rgba(0, 0, 0, 0.85),
+                 1px -1px 0 rgba(0, 0, 0, 0.85),
+                -1px  1px 0 rgba(0, 0, 0, 0.85),
+                 1px  1px 0 rgba(0, 0, 0, 0.85),
+                 0 2px 5px rgba(0, 0, 0, 0.55);
+        }
+
+        .subtitulo {
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: #fefce8;
+            line-height: 1.45;
+            margin-bottom: 26px;
+            max-width: 340px;
+            text-shadow:
+                -0.8px -0.8px 0 rgba(0, 0, 0, 0.8),
+                 0.8px -0.8px 0 rgba(0, 0, 0, 0.8),
+                -0.8px  0.8px 0 rgba(0, 0, 0, 0.8),
+                 0.8px  0.8px 0 rgba(0, 0, 0, 0.8),
+                 0 1px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .grupo-botones {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .btn {
+            width: 100%;
+            min-height: 52px;
+            padding: 14px 20px;
+            border-radius: 12px;
+            background-image: url('boton_madera.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-color: #9a4a12;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.98rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            text-shadow:
+                -0.8px -0.8px 0 rgba(0, 0, 0, 0.8),
+                 0.8px -0.8px 0 rgba(0, 0, 0, 0.8),
+                -0.8px  0.8px 0 rgba(0, 0, 0, 0.8),
+                 0.8px  0.8px 0 rgba(0, 0, 0, 0.8),
+                 0 1px 3px rgba(0, 0, 0, 0.55);
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease, border-color 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn svg {
+            width: 19px;
+            height: 19px;
+            flex-shrink: 0;
+            filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+        }
+
+        /* Botón principal visible en todos los navegadores (se oculta por JS solo si ya está instalada) */
+        .btn-instalar {
+            border: 2px solid var(--emerald-900);
+            box-shadow: 0 6px 14px rgba(2, 44, 34, 0.38);
+        }
+
+        .btn-instalar:hover {
+            border-color: var(--emerald-200);
+            filter: brightness(1.08);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(2, 44, 34, 0.45);
+        }
+
+        .btn-instalar:active {
+            filter: brightness(0.94);
+            transform: scale(0.97);
+        }
+
+        /* Botón secundario */
+        .btn-jugar {
+            border: 2px solid var(--emerald-800);
+            box-shadow: 0 6px 14px rgba(2, 44, 34, 0.28);
+        }
+
+        .btn-jugar:hover {
+            border-color: var(--emerald-200);
+            filter: brightness(1.08);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(2, 44, 34, 0.35);
+        }
+
+        .btn-jugar:active {
+            filter: brightness(0.94);
+            transform: scale(0.97);
+        }
+
+        /* Leyenda de requisito GPS */
+        .aviso-gps {
+            width: 100%;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            text-align: left;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: rgba(2, 44, 34, 0.78);
+            border: 1px solid rgba(167, 243, 208, 0.35);
+            color: var(--emerald-50);
+            font-size: 0.8rem;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 16px;
+        }
+
+        .aviso-gps svg {
+            width: 18px;
+            height: 18px;
+            color: var(--emerald-200);
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .pie-institucional {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #fef3c7;
+            text-shadow: 0 1px 4px rgba(45, 20, 4, 0.95);
+        }
+
+        /* Modal de instrucciones manuales (Safari, Firefox y otros navegadores) */
+        .modal-fondo {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(2, 44, 34, 0.72);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-fondo.abierto {
+            display: flex;
+        }
+
+        .modal-caja {
+            width: 100%;
+            max-width: 390px;
+            background: #ffffff;
+            color: #111827;
+            border: 2px solid var(--emerald-200);
+            border-radius: 20px;
+            padding: 24px 22px 20px;
+            text-align: left;
+            box-shadow: 0 24px 48px rgba(2, 44, 34, 0.35);
+        }
+
+        .modal-titulo {
+            font-size: 1.15rem;
+            font-weight: 900;
+            color: var(--emerald-950);
+            margin-bottom: 8px;
+        }
+
+        .modal-desc {
+            font-size: 0.88rem;
+            color: #4b5563;
+            line-height: 1.45;
+            margin-bottom: 14px;
+        }
+
+        .modal-pasos {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .modal-pasos li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: var(--emerald-50);
+            border: 1px solid var(--emerald-100);
+            font-size: 0.86rem;
+            color: #1f2937;
+            line-height: 1.4;
+        }
+
+        .paso-num {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--emerald-800);
+            color: #ffffff;
+            font-size: 0.75rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .icono-inline {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            vertical-align: -3px;
+            color: var(--emerald-800);
+        }
+
+        .btn-cerrar-modal {
+            width: 100%;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 12px;
+            background: var(--emerald-800);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .btn-cerrar-modal:hover {
+            background: var(--emerald-900);
+        }
+
+        .btn-cerrar-modal:active {
+            transform: scale(0.98);
+        }
+
+        @media (max-width: 380px) {
+            .cartel-principal {
+                padding: 30px 18px 24px;
+            }
+            h1 {
+                font-size: 1.65rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<main class="cartel-principal">
+    <div class="contenido">
+        <h1>Bienvenido al ZooMAT</h1>
+        <p class="subtitulo">
+            Instala la aplicación para una mejor experiencia o entra desde el navegador.
+        </p>
+
+        <div class="grupo-botones">
+            <button id="boton-instalar" class="btn btn-instalar" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                <span>Instalar en el dispositivo</span>
+            </button>
+
+            <a href="RecorridoVirtual.html" class="btn btn-jugar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="2" y1="12" x2="22" y2="12"/>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                </svg>
+                <span>Jugar en el navegador</span>
+            </a>
+        </div>
+
+        <div class="aviso-gps">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+                <circle cx="12" cy="10" r="3"/>
+            </svg>
+            <span>Para el uso de esta aplicación se debe estar dentro del zoológico. Esta aplicación requiere GPS para usarse.</span>
+        </div>
+
+        <p class="pie-institucional">
+            Zoológico Miguel Álvarez del Toro · Tuxtla Gutiérrez, Chiapas
+        </p>
+    </div>
+</main>
+
+<!-- Modal de ayuda para navegadores sin instalación automática -->
+<div id="modal-instalar" class="modal-fondo" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+    <div class="modal-caja">
+        <h2 id="modal-titulo" class="modal-titulo">Cómo instalar en tu dispositivo</h2>
+        <p id="modal-desc" class="modal-desc"></p>
+        <ol id="modal-pasos" class="modal-pasos"></ol>
+        <button id="btn-cerrar-modal" class="btn-cerrar-modal" type="button">Entendido</button>
+    </div>
+</div>
+
+<script>
+    let eventoInstalacion = null;
+    const botonInstalar = document.getElementById('boton-instalar');
+    const modal = document.getElementById('modal-instalar');
+    const modalDesc = document.getElementById('modal-desc');
+    const modalPasos = document.getElementById('modal-pasos');
+    const btnCerrarModal = document.getElementById('btn-cerrar-modal');
+
+    // Si ya se abrió desde el ícono instalado (modo app), ocultamos el botón de instalar
+    const yaInstalada = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (yaInstalada) {
+        botonInstalar.style.display = 'none';
+    }
+
+    // Navegadores Chromium (Chrome, Brave, Edge) disparan este evento si la PWA es instalable
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        eventoInstalacion = e;
+        botonInstalar.style.display = 'flex';
+    });
+
+    window.addEventListener('appinstalled', () => {
+        botonInstalar.style.display = 'none';
+        modal.classList.remove('abierto');
+        eventoInstalacion = null;
+    });
+
+    function mostrarGuiaManual() {
+        const ua = navigator.userAgent || '';
+        const esIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const esFirefox = /Firefox|FxiOS/i.test(ua);
+        const esAppInterna = /FBAN|FBAV|Instagram|WhatsApp|Line|MicroMessenger/i.test(ua);
+
+        const iconoCompartir = '<svg class="icono-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>';
+
+        let descripcion = 'Tu navegador requiere instalar la aplicación desde su menú:';
+        let pasos = [];
+
+        if (esAppInterna) {
+            descripcion = 'Abriste este enlace dentro de otra aplicación. Para poder instalar el recorrido:';
+            pasos = [
+                'Toca el menú de opciones (<strong>⋮</strong> o <strong>⋯</strong>) y selecciona <strong>Abrir en el navegador</strong> (Safari o Chrome).',
+                'Una vez abierto en tu navegador principal, vuelve a tocar <strong>Instalar en el dispositivo</strong>.'
+            ];
+        } else if (esIOS) {
+            descripcion = 'En iPhone y iPad la instalación se realiza directamente desde el menú Compartir:';
+            pasos = [
+                `Toca el botón <strong>Compartir</strong> ${iconoCompartir} en la barra del navegador.`,
+                'Desliza hacia abajo y selecciona <strong>Agregar a inicio</strong>.',
+                'Toca <strong>Agregar</strong> en la esquina superior derecha para guardar el ícono.'
+            ];
+        } else if (esFirefox) {
+            descripcion = 'Para instalar desde Firefox sigue estos pasos:';
+            pasos = [
+                'Toca el menú de <strong>tres puntos (⋮)</strong> en la barra del navegador.',
+                'Selecciona <strong>Instalar</strong> o <strong>Añadir a la pantalla de inicio</strong>.'
+            ];
+        } else {
+            pasos = [
+                'Abre el menú de tu navegador (<strong>⋮</strong>, <strong>☰</strong> o <strong>Compartir</strong>).',
+                'Selecciona <strong>Instalar aplicación</strong> o <strong>Agregar a pantalla de inicio</strong>.',
+                'Confirma para crear el acceso directo en tu teléfono.'
+            ];
+        }
+
+        modalDesc.textContent = descripcion;
+        modalPasos.innerHTML = pasos
+            .map((texto, i) => `<li><span class="paso-num">${i + 1}</span><span>${texto}</span></li>`)
+            .join('');
+        modal.classList.add('abierto');
+    }
+
+    botonInstalar.addEventListener('click', async () => {
+        if (eventoInstalacion) {
+            eventoInstalacion.prompt();
+            const { outcome } = await eventoInstalacion.userChoice;
+            if (outcome === 'accepted') {
+                botonInstalar.style.display = 'none';
+            }
+            eventoInstalacion = null;
+        } else {
+            mostrarGuiaManual();
+        }
+    });
+
+    btnCerrarModal.addEventListener('click', () => modal.classList.remove('abierto'));
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.classList.remove('abierto');
+    });
+</script>
+
+</body>
+</html>

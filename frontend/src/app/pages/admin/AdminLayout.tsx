@@ -3,7 +3,6 @@ import { Outlet, Link, useLocation, Navigate } from "react-router";
 import { LayoutDashboard, Users, PawPrint, LogOut, Building2, ChevronDown, Home, FileText, Menu, X } from "lucide-react";
 import { useZoo } from "../../context/ZooContext";
 import { useAuth } from "../../context/AuthContext";
-import logoZoomat from "../../../assets/logo-zoomat.png";
 import { initGlobalScrollReveal } from "../../components/ui/RevealOnScroll";
 import { scrollToTopInstant } from "../../utils/scrollToTop";
 
@@ -90,19 +89,12 @@ export function AdminLayout() {
   return (
     <div className="min-h-screen bg-[#faf8f2] flex flex-col md:flex-row text-stone-900">
       {/* Cabecera móvil coherente con madera rústica ZooMAT */}
-      <header className="md:hidden sticky top-0 z-40 wood-texture-bg text-white border-b-4 border-[#2b1706] px-4 py-3 flex items-center justify-between shadow-lg">
-        <div className="flex items-center gap-3 min-w-0">
-          <img
-            src={logoZoomat}
-            alt="Logo Oficial ZooMAT"
-            className="w-9 h-9 rounded-full object-contain bg-white p-0.5 border-2 border-amber-400 shrink-0"
-          />
-          <div className="min-w-0">
-            <h2 className="font-adventure text-base font-black text-white leading-tight truncate">ZooMAT</h2>
-            <p className="text-amber-300 text-[10px] font-bold uppercase tracking-wider truncate">
-              {isSuperAdmin ? "Super Administrador" : myEnclosure?.name || "Panel de Control"}
-            </p>
-          </div>
+      <header className="md:hidden sticky top-0 z-40 wood-texture-bg text-white border-b border-[#426b59] px-4 py-3 flex items-center justify-between shadow-sm">
+        <div className="min-w-0">
+          <h2 className="font-adventure text-base font-black text-white leading-tight truncate">ZooMAT</h2>
+          <p className="text-amber-300 text-[10px] font-bold uppercase tracking-wider truncate">
+            Panel de Control
+          </p>
         </div>
         <button
           type="button"
@@ -116,21 +108,14 @@ export function AdminLayout() {
 
       {/* Sidebar Madera Rústica + Selva */}
       <aside
-        className={`${
+        className={`admin-sidebar ${
           mobileNavOpen ? "flex" : "hidden"
-        } md:flex w-full md:fixed md:inset-y-0 md:left-0 md:z-40 md:h-screen md:w-72 wood-texture-dark text-white flex-col border-r-4 border-[#2b1706] shadow-2xl`}
+        } md:flex w-full md:fixed md:inset-y-0 md:left-0 md:z-40 md:h-screen md:w-72 wood-texture-dark text-white flex-col border-r border-[#355b4c] shadow-lg`}
       >
         {/* Brand */}
-        <div className="hidden md:flex p-5 border-b-2 border-amber-900/50 wood-texture-bg items-center gap-3.5">
-          <img
-            src={logoZoomat}
-            alt="Logo Oficial ZooMAT"
-            className="w-12 h-12 rounded-full object-contain bg-white p-1 shadow-md border-2 border-amber-400 shrink-0"
-          />
-          <div>
-            <h2 className="font-adventure text-2xl font-black tracking-tight text-white leading-tight">ZooMAT</h2>
-            <p className="text-amber-300 text-[11px] font-black uppercase tracking-wider mt-0.5">Panel de Control</p>
-          </div>
+        <div className="hidden md:block p-5 border-b border-white/10 wood-texture-bg">
+          <h2 className="font-adventure text-2xl font-black tracking-tight text-white leading-tight">ZooMAT</h2>
+          <p className="text-amber-300 text-[11px] font-black uppercase tracking-wider mt-0.5">Panel de Control</p>
         </div>
 
         {/* Recintos asignados (Admin de recinto) */}
@@ -168,11 +153,11 @@ export function AdminLayout() {
                 to={item.path}
                 className={`flex items-center gap-3 px-4 py-3 rounded-2xl transition-all text-sm font-bold ${
                   isActive
-                    ? "bg-emerald-800 text-amber-200 shadow-md border-2 border-amber-400/70"
-                    : "text-amber-100/85 hover:bg-white/10 hover:text-amber-200 border border-transparent"
+                    ? "bg-emerald-800 text-white shadow-sm border border-emerald-700"
+                    : "text-white/75 hover:bg-white/10 hover:text-white border border-transparent"
                 }`}
               >
-                <Icon size={19} className={isActive ? "text-amber-300 shrink-0" : "text-amber-400/80 shrink-0"} />
+                <Icon size={19} className={isActive ? "text-emerald-100 shrink-0" : "text-white/65 shrink-0"} />
                 <span>{item.label}</span>
               </Link>
             );
@@ -278,11 +263,7 @@ export function AdminLayout() {
       {/* Main */}
       <main
         ref={mainRef}
-        className="min-h-screen flex-1 min-w-0 overflow-y-auto p-4 sm:p-6 md:ml-72 md:p-8"
-        style={{
-          backgroundImage: "radial-gradient(rgba(133, 77, 14, 0.1) 1px, transparent 1px)",
-          backgroundSize: "28px 28px",
-        }}
+        className="min-h-screen flex-1 min-w-0 overflow-y-auto bg-[#f7f8f5] p-4 sm:p-6 md:ml-72 md:p-8"
       >
         <Outlet />
       </main>

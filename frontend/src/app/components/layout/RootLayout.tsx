@@ -29,7 +29,7 @@ export function RootLayout() {
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="app-shell min-h-screen flex flex-col">
       <Navigation />
       <main className="flex-1">
         <Outlet />

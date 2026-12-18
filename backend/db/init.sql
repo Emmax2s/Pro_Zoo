@@ -90,6 +90,19 @@ CREATE TABLE IF NOT EXISTS species_visits (
   user_agent_hash VARCHAR(64)
 );
 
+CREATE TABLE IF NOT EXISTS site_visits (
+  id SERIAL PRIMARY KEY,
+  visitor_id VARCHAR(100),
+  path VARCHAR(255) DEFAULT '/',
+  timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  ip_hash VARCHAR(64),
+  user_agent_hash VARCHAR(64)
+);
+
+CREATE INDEX IF NOT EXISTS idx_species_visits_ts ON species_visits(timestamp);
+CREATE INDEX IF NOT EXISTS idx_species_visits_via ON species_visits(accessed_via);
+CREATE INDEX IF NOT EXISTS idx_site_visits_ts ON site_visits(timestamp);
+
 -- Crear tabla de auditoría e historial de cambios administrativos
 CREATE TABLE IF NOT EXISTS admin_audit_logs (
   id SERIAL PRIMARY KEY,

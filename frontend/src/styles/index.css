@@ -7,10 +7,24 @@ html,
 body {
   overflow-x: hidden;
   max-width: 100%;
+  min-height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
   -webkit-overflow-scrolling: touch;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-behavior: smooth;
+}
+
+.app-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  -webkit-overflow-scrolling: touch;
+}
+
+.institutional-header {
+  padding-top: env(safe-area-inset-top, 0);
+  -webkit-padding-before: env(safe-area-inset-top, 0);
 }
 
 @supports (overflow-x: clip) {
@@ -49,15 +63,67 @@ textarea {
   touch-action: manipulation;
 }
 
+select,
+textarea,
+button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+  -webkit-appearance: revert;
+  appearance: revert;
+}
+
+select {
+  background-repeat: no-repeat;
+  -webkit-background-origin: border-box;
+  background-origin: border-box;
+}
+
+@supports ((-webkit-user-select: none) or (user-select: none)) {
+  button,
+  [role="button"] {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    user-select: none;
+  }
+}
+
+@supports ((-webkit-backdrop-filter: blur(2px)) or (backdrop-filter: blur(2px))) {
+  .zoomat-chat-overlay,
+  .backdrop-blur-\[2px\] {
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+  }
+}
+
 @media (max-width: 768px) {
   input[type="text"],
   input[type="email"],
   input[type="password"],
   input[type="url"],
   input[type="search"],
+  input[type="tel"],
+  input[type="number"],
   textarea,
   select {
     font-size: 16px !important;
+  }
+}
+
+@media (pointer: coarse) {
+  button,
+  [role="button"],
+  summary,
+  a {
+    min-height: 44px;
+  }
+
+  a {
+    -webkit-tap-highlight-color: transparent;
   }
 }
 
@@ -152,39 +218,36 @@ select:focus-visible {
               transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* ── Tipografía Institucional (Montserrat + System Fallback) ──────────────── */
+/* ── Tipografía institucional ─────────────────────────────────────────────── */
 .font-adventure,
 .font-display {
   font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   letter-spacing: -0.01em;
 }
 
-/* ── Wood texture background utilities (Restored with solid color fallbacks) ── */
+.font-serif {
+  font-family: 'Lora', Georgia, serif;
+}
+
+/* Legacy wood utilities now use the site's understated botanical palette. */
 .wood-texture-bg {
-  background-color: #3d210b;
-  background-image: linear-gradient(rgba(45, 24, 8, 0.22), rgba(30, 15, 5, 0.38)), url('/assets/images/wood-texture.jpg');
-  background-size: cover;
-  background-repeat: repeat-x;
-  background-position: center;
+  background-color: #355b4c;
+  background-image: linear-gradient(135deg, #426b59, #294a3d);
 }
 
 .wood-texture-light {
-  background-color: #7c4a21;
-  background-image: linear-gradient(rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.15)), url('/assets/images/wood-texture.jpg');
-  background-size: cover;
-  background-position: center;
+  background-color: #e8eee8;
+  background-image: linear-gradient(135deg, #eef2ec, #e1e9e1);
 }
 
 .wood-texture-dark {
-  background-color: #1f1106;
-  background-image: linear-gradient(rgba(20, 10, 3, 0.8), rgba(15, 8, 2, 0.9)), url('/assets/images/wood-texture.jpg');
-  background-size: cover;
-  background-position: center;
+  background-color: #203b31;
+  background-image: linear-gradient(160deg, #294a3d, #1d342b);
 }
 
 .bark-pattern-bg {
-  background-color: #1c1008;
-  background: radial-gradient(circle, #25170d 0%, #150d06 100%);
+  background-color: #203b31;
+  background: radial-gradient(circle, #355b4c 0%, #203b31 100%);
 }
 
 /* ── Estilos Institucionales ZooMAT ────────────────────────────────────────── */
@@ -193,7 +256,7 @@ select:focus-visible {
 }
 
 .text-adventure-orange {
-  color: #c2410c;
+  color: #607d69;
   text-shadow: none !important;
 }
 
@@ -203,7 +266,7 @@ select:focus-visible {
 }
 
 .wood-button-shadow {
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.18), 0 1px 2px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 3px 8px rgba(39, 67, 51, 0.14), 0 1px 2px rgba(39, 67, 51, 0.08);
   transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
               box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1),
               filter 0.2s ease;
@@ -211,7 +274,7 @@ select:focus-visible {
 
 @media (hover: hover) and (pointer: fine) {
   .wood-button-shadow:hover {
-    box-shadow: 0 8px 18px -2px rgba(43, 24, 16, 0.3), 0 3px 6px -1px rgba(180, 83, 9, 0.25);
+    box-shadow: 0 8px 18px -2px rgba(39, 67, 51, 0.2), 0 3px 6px -1px rgba(93, 125, 102, 0.16);
     transform: translateY(-2px) scale(1.02);
   }
 }
@@ -227,6 +290,169 @@ select:focus-visible {
   padding: 10px 10px 24px 10px;
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35), 0 8px 10px -6px rgba(0, 0, 0, 0.25);
   border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+/* Keep older page utilities visually aligned while individual screens are modernized. */
+[class^="bg-amber-50"],
+[class*=" bg-amber-50"],
+[class^="bg-amber-100"],
+[class*=" bg-amber-100"],
+[class^="bg-amber-200"],
+[class*=" bg-amber-200"],
+[class^="bg-amber-300"],
+[class*=" bg-amber-300"],
+[class^="bg-amber-400"],
+[class*=" bg-amber-400"] {
+  background-color: #e9efe8 !important;
+}
+
+[class^="bg-amber-500"],
+[class*=" bg-amber-500"],
+[class^="bg-amber-600"],
+[class*=" bg-amber-600"],
+[class^="bg-amber-700"],
+[class*=" bg-amber-700"],
+[class^="bg-amber-800"],
+[class*=" bg-amber-800"],
+[class^="bg-amber-900"],
+[class*=" bg-amber-900"],
+[class^="bg-amber-950"],
+[class*=" bg-amber-950"] {
+  background-color: #355b4c !important;
+}
+
+[class^="text-amber-"],
+[class*=" text-amber-"] {
+  color: #526e59 !important;
+}
+
+[class^="border-amber-"],
+[class*=" border-amber-"] {
+  border-color: #cbd8ca !important;
+}
+
+[class^="bg-emerald-50"],
+[class*=" bg-emerald-50"],
+[class^="bg-emerald-100"],
+[class*=" bg-emerald-100"],
+[class^="bg-emerald-200"],
+[class*=" bg-emerald-200"] {
+  background-color: #e8efe8 !important;
+}
+
+[class^="bg-emerald-700"],
+[class*=" bg-emerald-700"],
+[class^="bg-emerald-800"],
+[class*=" bg-emerald-800"],
+[class^="bg-emerald-900"],
+[class*=" bg-emerald-900"],
+[class^="bg-emerald-950"],
+[class*=" bg-emerald-950"] {
+  background-color: #355b4c !important;
+}
+
+[class^="text-emerald-"],
+[class*=" text-emerald-"] {
+  color: #456b55 !important;
+}
+
+[class^="border-emerald-"],
+[class*=" border-emerald-"] {
+  border-color: #cbd8ca !important;
+}
+
+.wood-texture-bg [class*="text-amber-"],
+.wood-texture-dark [class*="text-amber-"] {
+  color: #f4f6f1 !important;
+}
+
+.wood-texture-bg [class*="border-amber-"],
+.wood-texture-dark [class*="border-amber-"] {
+  border-color: #8da995 !important;
+}
+
+.admin-sidebar [class*="text-amber-"] {
+  color: #d7e4d7 !important;
+}
+
+.admin-sidebar .bg-emerald-800 [class*="text-emerald-"] {
+  color: #e4eee2 !important;
+}
+
+.bg-black\/60 [class*="text-amber-"],
+.bg-black\/65 [class*="text-amber-"] {
+  color: #eef3eb !important;
+}
+
+[class^="bg-[#2b1706]"],
+[class*=" bg-[#2b1706]"],
+[class^="bg-[#231205]"],
+[class*=" bg-[#231205]"],
+[class^="bg-[#242629]"],
+[class*=" bg-[#242629]"],
+[class^="bg-[#731c34]"],
+[class*=" bg-[#731c34]"] {
+  background-color: #355b4c !important;
+}
+
+[class^="text-[#2b1810]"],
+[class*=" text-[#2b1810]"],
+[class^="text-[#731c34]"],
+[class*=" text-[#731c34]"] {
+  color: #2f4738 !important;
+}
+
+[class^="border-[#2b1706]"],
+[class*=" border-[#2b1706]"],
+[class^="border-[#dccab0]"],
+[class*=" border-[#dccab0]"],
+[class^="border-[#731c34]"],
+[class*=" border-[#731c34]"] {
+  border-color: #d7e1d5 !important;
+}
+
+[class^="bg-[#1c1c1c]"],
+[class*=" bg-[#1c1c1c]"] {
+  background-color: #203b31 !important;
+}
+
+[class^="bg-[#e08aa3]"],
+[class*=" bg-[#e08aa3]"],
+[class^="bg-[#fff8fb]"],
+[class*=" bg-[#fff8fb]"],
+[class^="bg-pink-50"],
+[class*=" bg-pink-50"] {
+  background-color: #e9efe8 !important;
+}
+
+[class^="border-pink-"],
+[class*=" border-pink-"] {
+  border-color: #d7e1d5 !important;
+}
+
+[class*=" text-[#6c523b]"] {
+  color: #68756c !important;
+}
+
+[class*="hover:bg-[#731c34]"]:hover,
+[class*="hover:bg-[#5b1528]"]:hover,
+[class*="hover:bg-[#591427]"]:hover {
+  background-color: #426b59 !important;
+}
+
+[class*="hover:text-[#731c34]"]:hover,
+[class*="group-hover:text-[#731c34]"] .group:hover,
+[class*="hover:border-[#e08aa3]"]:hover {
+  color: #426b59 !important;
+  border-color: #cbd8ca !important;
+}
+
+[data-slot="card"],
+.interactive-card,
+.zoo-card {
+  border-width: 1px;
+  border-color: #e1e8df;
+  box-shadow: 0 8px 24px rgba(38, 53, 44, 0.055);
 }
 
 /* ── Accessibility: Prefers-reduced-motion ─────────────────────────────────── */
@@ -259,7 +485,7 @@ h1, h2, h3, p, a, span {
 /* ── Safe area insets for notched devices ─────────────────────────────────── */
 @supports (padding-bottom: env(safe-area-inset-bottom)) {
   body {
-    padding-bottom: env(safe-area-inset-bottom);
+    padding-bottom: env(safe-area-inset-bottom, 0);
   }
 }
 
@@ -267,8 +493,8 @@ h1, h2, h3, p, a, span {
 .zoomat-chat-modal {
   position: fixed;
   z-index: 1000;
-  bottom: 5.5rem;
-  right: 0.75rem;
+  bottom: calc(5.5rem + env(safe-area-inset-bottom, 0));
+  right: calc(0.75rem + env(safe-area-inset-right, 0));
   width: calc(100vw - 1.5rem);
   max-width: 420px;
   height: calc(100vh - 7rem);
@@ -278,10 +504,17 @@ h1, h2, h3, p, a, span {
   border-radius: 1rem;
 }
 
+.zoomat-chat-launcher {
+  bottom: calc(2rem + env(safe-area-inset-bottom, 0)) !important;
+  right: calc(2rem + env(safe-area-inset-right, 0)) !important;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
 @media (min-width: 640px) {
   .zoomat-chat-modal {
-    bottom: 7rem;
-    right: 1.5rem;
+    bottom: calc(7rem + env(safe-area-inset-bottom, 0));
+    right: calc(1.5rem + env(safe-area-inset-right, 0));
     width: 420px;
     height: 620px;
     max-height: 80vh;

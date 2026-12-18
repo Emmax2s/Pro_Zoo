@@ -79,6 +79,30 @@ export const ensureDatabaseSchema = async () => {
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
 
+    CREATE TABLE IF NOT EXISTS site_visits (
+      id SERIAL PRIMARY KEY,
+      visitor_id VARCHAR(100),
+      path VARCHAR(255) DEFAULT '/',
+      timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      ip_hash VARCHAR(64),
+      user_agent_hash VARCHAR(64)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_species_visits_ts ON species_visits(timestamp);
+    CREATE INDEX IF NOT EXISTS idx_species_visits_via ON species_visits(accessed_via);
+    CREATE INDEX IF NOT EXISTS idx_site_visits_ts ON site_visits(timestamp);
+
+    INSERT INTO site_visits (visitor_id, path, timestamp, ip_hash, user_agent_hash)
+    SELECT DISTINCT ON (COALESCE(ip_hash, id::text), DATE(timestamp))
+      visitor_id,
+      '/especies/' || species_id,
+      timestamp,
+      ip_hash,
+      user_agent_hash
+    FROM species_visits
+    WHERE NOT EXISTS (SELECT 1 FROM site_visits)
+    ORDER BY COALESCE(ip_hash, id::text), DATE(timestamp), timestamp ASC;
+
     UPDATE species AS s
     SET enclosure_id = registered.id
     FROM enclosures AS legacy

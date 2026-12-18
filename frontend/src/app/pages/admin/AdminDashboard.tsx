@@ -4,6 +4,8 @@ import { Link, Navigate } from "react-router";
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { useZoo } from "../../context/ZooContext";
 import { useAuth } from "../../context/AuthContext";
+import { normalizeApiAssetUrl } from "../../utils/normalizeApiAssetUrl";
+import type { Animal } from "../../data/zooStore";
 
 const API_BASE_URL = ((import.meta.env.VITE_API_BASE_URL as string | undefined) || "").replace(/\/$/, "");
 
@@ -16,33 +18,115 @@ const PERIODS: { key: PeriodKey; label: string; multiplier: number }[] = [
   { key: "año", label: "Año", multiplier: 365 },
 ];
 
-const COLORS_CATEGORY = ["#059669", "#0284c7", "#d97706", "#7c3aed", "#e11d48", "#475569"];
-const COLORS_STATUS = ["#dc2626", "#f59e0b", "#10b981", "#6366f1"];
-const COLORS_ENCLOSURE = ["#047857", "#0369a1", "#b45309", "#6d28d9", "#be123c", "#334155"];
-const COLORS_VISITORS = ["#10b981", "#3b82f6", "#f59e0b", "#8b5cf6", "#ec4899"];
+const COLORS_CATEGORY = ["#527b65", "#78947b", "#97a88d", "#8ba6a0", "#b2a47d", "#7b8980"];
+const COLORS_STATUS = ["#b97870", "#c1ae81", "#78947b", "#8ba6a0"];
+const COLORS_ENCLOSURE = ["#527b65", "#8ba6a0", "#b2a47d", "#78947b", "#b97870", "#7b8980"];
+const COLORS_VISITORS = ["#527b65", "#8ba6a0", "#c1ae81", "#78947b", "#b97870"];
 
 type VisitSummary = {
   speciesId: number;
+  qrScans?: number;
   totalVisits: number;
   uniqueVisitors: number;
   averageDuration: number;
 };
 
 export function AdminDashboard() {
-  const { animals, users, currentUser, enclosures } = useZoo();
+  const { animals, setAnimals, users, setUsers, currentUser, enclosures } = useZoo();
   const { token } = useAuth();
 
   const [selectedPeriod, setSelectedPeriod] = useState<PeriodKey>("mes");
   const [visitSummary, setVisitSummary] = useState<VisitSummary[]>([]);
   const [totalVisitors, setTotalVisitors] = useState<number>(0);
+  const [totalQrScansApi, setTotalQrScansApi] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!token || currentUser.role !== "superadmin") return;
+    let active = true;
+
+    fetch(`${API_BASE_URL}/api/species/manage/all`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    })
+      .then(async (response) => {
+        if (!response.ok) return null;
+        return response.json();
+      })
+      .then((speciesList) => {
+        if (!active || !Array.isArray(speciesList)) return;
+        setAnimals(
+          speciesList.map((species: Record<string, unknown>): Animal => ({
+            id: Number(species.id),
+            name: String(species.name || ""),
+            scientificName: String(species.species || ""),
+            category: (species.category as Animal["category"]) || "Mamífero",
+            status: (species.conservation as Animal["status"]) || "Preocupación Menor",
+            habitat: String(species.habitat || ""),
+            diet: String(species.diet || ""),
+            funFact: String(species.description || ""),
+            image: normalizeApiAssetUrl(String(species.imageUrl || "")),
+            mediaImages: Array.isArray(species.mediaImages)
+              ? species.mediaImages.slice(0, 4).map((u) => normalizeApiAssetUrl(String(u)))
+              : [],
+            mediaVideos: Array.isArray(species.mediaVideos)
+              ? species.mediaVideos.slice(0, 2).map((u) => normalizeApiAssetUrl(String(u)))
+              : [],
+            lsmVideoUrl: normalizeApiAssetUrl(String(species.lsmVideoUrl || "")),
+            audioUrl: normalizeApiAssetUrl(String(species.audioDescriptionUrl || "")),
+            enclosureId: (species.enclosureId as string | null) ?? null,
+            isVisibleToPublic: species.isVisibleToPublic !== false,
+          }))
+        );
+      })
+      .catch(() => {});
+
+    fetch(`${API_BASE_URL}/api/admin/list`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    })
+      .then(async (response) => {
+        if (!response.ok) return null;
+        return response.json();
+      })
+      .then((userList) => {
+        if (!active || !Array.isArray(userList)) return;
+        setUsers(
+          userList.map((user: Record<string, unknown>) => {
+            const rawEncId = user.enclosureId ? String(user.enclosureId) : null;
+            const encIds = Array.isArray(user.enclosureIds) && user.enclosureIds.length > 0
+              ? user.enclosureIds.map(String)
+              : rawEncId
+              ? rawEncId.split(",").map((s) => s.trim()).filter(Boolean)
+              : [];
+
+            return {
+              id: Number(user.id),
+              name: String(user.name || user.username || ""),
+              email: String(user.email || ""),
+              role: user.role === "enclosure_admin" ? "enclosure_admin" : "superadmin",
+              enclosureId: rawEncId,
+              enclosureIds: encIds,
+              status: user.isActive ? "Activo" : "Inactivo",
+            };
+          })
+        );
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, [currentUser.role, setAnimals, setUsers, token]);
 
   useEffect(() => {
     const periodDays = selectedPeriod === "dia" ? 1 : selectedPeriod === "semana" ? 7 : selectedPeriod === "mes" ? 30 : 365;
-    
-    if (API_BASE_URL && token) {
-      fetch(`${API_BASE_URL}/api/analytics/all/summary?period=${periodDays}`, {
+    const controller = new AbortController();
+
+    if (token) {
+      fetch(`${API_BASE_URL}/api/analytics/all/summary?periodKey=${encodeURIComponent(selectedPeriod)}&period=${periodDays}`, {
         headers: { Authorization: `Bearer ${token}` },
         cache: "no-store",
+        signal: controller.signal,
       })
         .then(async (response) => {
           const data = await response.json().catch(() => ({}));
@@ -50,23 +134,37 @@ export function AdminDashboard() {
           return data;
         })
         .then((data) => {
-          setVisitSummary(Array.isArray(data.summary) ? data.summary : []);
+          const rows: VisitSummary[] = Array.isArray(data.summary) ? data.summary : [];
+          setVisitSummary(rows);
           if (typeof data.totalVisits === "number") {
             setTotalVisitors(data.totalVisits);
-          } else if (Array.isArray(data.summary)) {
-            const sum = data.summary.reduce((acc: number, item: any) => acc + (Number(item.totalVisits) || 0), 0);
-            setTotalVisitors(sum);
+          } else {
+            setTotalVisitors(rows.reduce((acc, item) => acc + (Number(item.totalVisits) || 0), 0));
+          }
+          if (typeof data.totalQrScans === "number") {
+            setTotalQrScansApi(data.totalQrScans);
+          } else if (rows.some((item) => typeof item.qrScans === "number")) {
+            setTotalQrScansApi(rows.reduce((acc, item) => acc + (Number(item.qrScans) || 0), 0));
+          } else {
+            setTotalQrScansApi(null);
           }
         })
         .catch((error) => {
+          if (error instanceof DOMException && error.name === "AbortError") return;
           console.error("Unable to load analytics from API:", error);
           setVisitSummary([]);
           setTotalVisitors(0);
+          setTotalQrScansApi(null);
         });
     } else {
       setVisitSummary([]);
       setTotalVisitors(0);
+      setTotalQrScansApi(null);
     }
+
+    return () => {
+      controller.abort();
+    };
   }, [selectedPeriod, token]);
 
   const visitsBySpecies = useMemo(
@@ -78,10 +176,17 @@ export function AdminDashboard() {
     return animals.filter((a) => a.enclosureId === currentUser.enclosureId);
   }, [animals, currentUser.enclosureId, currentUser.role]);
 
-  const totalQrVisits = useMemo(
-    () => scopedAnimals.reduce((sum, animal) => sum + (visitsBySpecies.get(animal.id)?.totalVisits ?? 0), 0),
-    [scopedAnimals, visitsBySpecies]
-  );
+  const totalQrVisits = useMemo(() => {
+    if (currentUser.role === "superadmin" && totalQrScansApi !== null) {
+      return totalQrScansApi;
+    }
+    const hasExplicitQrField = visitSummary.some((item) => typeof item.qrScans === "number");
+    return scopedAnimals.reduce((sum, animal) => {
+      const entry = visitsBySpecies.get(animal.id);
+      if (!entry) return sum;
+      return sum + (hasExplicitQrField ? entry.qrScans ?? 0 : entry.totalVisits);
+    }, 0);
+  }, [currentUser.role, scopedAnimals, totalQrScansApi, visitSummary, visitsBySpecies]);
 
   const periodMeta = PERIODS.find((p) => p.key === selectedPeriod) ?? PERIODS[2];
 
@@ -143,10 +248,13 @@ export function AdminDashboard() {
 
   function printDashboardReport() {
     if (currentUser.role !== "superadmin") return;
+    const hasExplicitQrField = visitSummary.some((item) => typeof item.qrScans === "number");
     const rows = animals.map((a) => {
       const enclosure = enclosures.find((e) => e.id === a.enclosureId);
-      const visits = visitsBySpecies.get(a.id)?.totalVisits ?? 0;
-      return `<tr><td>${a.id}</td><td>${a.name}</td><td>${a.scientificName}</td><td>${a.category}</td><td>${enclosure?.name ?? "Sin recinto"}</td><td>${visits}</td></tr>`;
+      const entry = visitsBySpecies.get(a.id);
+      const qrScans = hasExplicitQrField ? (entry?.qrScans ?? 0) : (entry?.totalVisits ?? 0);
+      const visits = entry?.totalVisits ?? 0;
+      return `<tr><td>${a.id}</td><td>${a.name}</td><td>${a.scientificName}</td><td>${a.category}</td><td>${enclosure?.name ?? "Sin recinto"}</td><td>${qrScans}</td><td>${visits}</td></tr>`;
     }).join("");
     const reportWindow = window.open("", "_blank");
     if (!reportWindow) return;
@@ -154,7 +262,7 @@ export function AdminDashboard() {
       <html><head><title>Reporte de visitas ZooMAT</title>
       <style>body{font-family:Arial;margin:30px;color:#002B20}h1{color:#006B49}table{width:100%;border-collapse:collapse}th{background:#006B49;color:#fff}th,td{padding:8px;border:1px solid #d1d5db;text-align:left}</style>
       </head><body><h1>Reporte de visitas ZooMAT</h1><p>Periodo: ${periodMeta.label} | Emitido: ${new Date().toLocaleString("es-MX")}</p>
-      <table><thead><tr><th>ID</th><th>Animal</th><th>Nombre científico</th><th>Categoría</th><th>Recinto</th><th>Visitas</th></tr></thead><tbody>${rows}</tbody></table>
+      <table><thead><tr><th>ID</th><th>Animal</th><th>Nombre científico</th><th>Categoría</th><th>Recinto</th><th>Escaneos QR</th><th>Visitas Totales</th></tr></thead><tbody>${rows}</tbody></table>
       <script>window.onload=()=>setTimeout(()=>window.print(),300)</script></body></html>
     `);
     reportWindow.document.close();
@@ -223,9 +331,9 @@ export function AdminDashboard() {
           <div className="w-14 h-14 bg-amber-100 text-amber-900 border border-amber-300 rounded-2xl flex items-center justify-center shrink-0">
             <Globe size={28} />
           </div>
-          <div>
+          <div className="min-w-0">
             <p className="text-xs text-stone-500 font-bold uppercase tracking-wider">Visitantes del Sitio ({periodMeta.label})</p>
-            <p className="text-3xl font-black text-[#2b1810] mt-0.5">{totalVisitors}</p>
+            <p className="text-3xl font-black text-[#2b1810] mt-0.5">{totalVisitors.toLocaleString("es-MX")}</p>
             <p className="text-[11px] text-amber-800 font-semibold mt-0.5">
               Tráfico activo web ZooMAT
             </p>
@@ -236,9 +344,9 @@ export function AdminDashboard() {
           <div className="w-14 h-14 bg-purple-100 text-purple-900 border border-purple-300 rounded-2xl flex items-center justify-center shrink-0">
             <QrCode size={28} />
           </div>
-          <div>
+          <div className="min-w-0">
             <p className="text-xs text-stone-500 font-bold uppercase tracking-wider">Escaneos QR ({periodMeta.label})</p>
-            <p className="text-3xl font-black text-[#2b1810] mt-0.5">{totalQrVisits}</p>
+            <p className="text-3xl font-black text-[#2b1810] mt-0.5">{totalQrVisits.toLocaleString("es-MX")}</p>
             <p className="text-[11px] text-purple-800 font-semibold mt-0.5">
               {totalQrVisits ? "Lecturas en recintos" : "Sin escaneos aún"}
             </p>

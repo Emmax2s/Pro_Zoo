@@ -1,12 +1,13 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
-import { useParams, useSearchParams, useNavigate } from "react-router";
-import { Search, Filter, Volume2, MapPin, X, Info, Lightbulb, Globe, VolumeX, Mic, TreePine, Sparkles, Video, Loader2 } from "lucide-react";
+import { Link, useParams, useSearchParams, useNavigate } from "react-router";
+import { Search, Filter, Volume2, MapPin, X, Info, Lightbulb, Globe, VolumeX, Mic, TreePine, Sparkles, Video, Loader2, ArrowRight } from "lucide-react";
 import { AnimalCard } from "../components/AnimalCard";
 import { useZoo } from "../context/ZooContext";
-import { recordSpeciesVisit } from "../services/analytics";
 import { getLocalizedAnimal, useLocalizedAnimal } from "../services/speciesTranslator";
 import { playAudioUrl, playChime, speakNarration, stopAllAudio } from "../services/audioPlayer";
 import { buildLocalizedNarrationText, generateServerNarration } from "../services/ttsService";
+import { ResilientImage } from "../components/ResilientImage";
+import catalogFaunaImage from "../../assets/catalogo-fauna.jpg";
 
 const API_BASE_URL = ((import.meta.env.VITE_API_BASE_URL as string | undefined) || "").replace(/\/$/, "");
 
@@ -302,133 +303,121 @@ export function Animals() {
   };
 
   const selectedLoc = useLocalizedAnimal(selectedAnimal, isModalEs);
+  const selectedStatusValue = statuses.find((status) => isStatusSelected(status)) || statuses[0];
 
   return (
-    <div className="min-h-screen bg-[#faf8f2] text-stone-900 pb-20">
-      {/* 1. Header Banner matching photo 1 style */}
-      <section className="reveal-on-scroll relative bg-[#f7f3e8] border-b-4 border-[#2b1706] py-14 md:py-20 overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-20 pointer-events-none"
-          style={{
-            backgroundImage: "radial-gradient(#854d0e 1px, transparent 1px)",
-            backgroundSize: "32px 32px",
-          }}
-        />
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="max-w-4xl space-y-6">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-100/90 text-amber-950 text-xs sm:text-sm font-black tracking-wide uppercase shadow-xs border border-amber-300">
-              <TreePine className="w-4 h-4 text-emerald-800" />
-              <span>ZOOLÓGICO REGIONAL MIGUEL ÁLVAREZ DEL TORO</span>
-            </div>
-
-            <h1 className="font-adventure text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-stone-900 leading-[1.1] text-adventure-shadow">
-              {"Catálogo de Fauna Nativa"}
+    <div className="min-h-screen bg-[#f5f4ec] pb-16 text-[#202427]">
+      <div className="mx-auto max-w-7xl px-5 pt-5 sm:px-6">
+        <section className="grid overflow-hidden rounded-[7px] bg-white lg:grid-cols-[1.15fr_0.85fr]">
+          <div className="px-6 py-8 sm:px-10 sm:py-10">
+            <p className="mb-3 flex items-center gap-3 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#285943]">
+              <span className="h-px w-5 bg-[#c49a45]" />
+              {isEs ? "Fauna de Chiapas" : "Wildlife of Chiapas"}
+            </p>
+            <h1 className="font-adventure max-w-xl text-4xl font-extrabold leading-tight text-[#12372a] sm:text-5xl">
+              {isEs ? "Catálogo de fauna nativa" : "Native wildlife catalogue"}
             </h1>
-
-            <p className="text-xl md:text-2xl text-stone-700 leading-relaxed font-semibold">
-              {"Explora la increíble diversidad de fauna protegida en el ZooMAT a través de nuestro catálogo interactivo y audioguías oficiales."}
+            <p className="mt-4 max-w-lg text-sm leading-6 text-[#505956]">
+              {isEs
+                ? "Busca por nombre común, nombre científico o recinto. Filtra por grupo de fauna o estado de conservación en México."
+                : "Search by common name, scientific name or enclosure. Filter by wildlife group or conservation status in Mexico."}
             </p>
           </div>
-        </div>
-
-        {/* Rustic Wood Beam */}
-        <div className="wood-texture-bg h-5 sm:h-6 w-full border-t border-b-2 border-amber-950/80 shadow-md mt-10" />
-      </section>
-
-      {/* 2. Filters Box with Adventure Styling */}
-      <section className="reveal-on-scroll max-w-7xl mx-auto px-4 sm:px-6 py-10">
-        <div className="bg-white border-2 border-[#e2d5bd] rounded-3xl shadow-xl p-6 md:p-8 hover:border-amber-600/30 transition-colors duration-300">
-          {/* Search Input */}
-          <div className="mb-8">
-            <div className="relative max-w-2xl">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-6 h-6 text-amber-700" />
-              <input
-                type="text"
-                placeholder="Buscar especie por nombre común o científico..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-14 pr-4 py-4 bg-[#fcfaf5] border-2 border-amber-900/20 rounded-2xl text-stone-900 placeholder-stone-500 focus:outline-none focus:ring-3 focus:ring-amber-500 focus:border-amber-700 focus:bg-white transition-all duration-200 text-base font-semibold shadow-xs"
-              />
-            </div>
+          <div className="relative min-h-56 bg-[#edf0ee] lg:min-h-[300px]">
+            <img
+              src={catalogFaunaImage}
+              alt={isEs ? "Collage de fauna del ZooMAT" : "ZooMAT wildlife collage"}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
           </div>
+        </section>
 
-          {/* Filter Buttons */}
-          <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
-            {/* Recinto / Categoría Filter (Foto 1 y Foto 2 sincronizados dinámicamente) */}
-            <div className="flex-1">
-              <label className="flex items-center text-sm font-black text-amber-900 uppercase tracking-widest mb-4">
-                <MapPin className="w-4 h-4 mr-2 text-amber-700" />
-                {isEs ? "Recinto / Categoría" : "Enclosure / Category"}
-              </label>
-              <div className="flex flex-wrap gap-2.5">
-                {enclosureButtons.map((btnName) => (
-                  <button
-                    key={btnName}
-                    onClick={() => setSelectedEnclosure(btnName)}
-                    className={`px-5 py-2.5 rounded-xl text-sm font-extrabold transition-all duration-200 cursor-pointer will-change-transform hover:-translate-y-0.5 active:translate-y-0.5 active:scale-95 ${
-                      isEnclosureSelected(btnName)
-                        ? "wood-texture-bg text-amber-200 border-2 border-amber-600 shadow-md wood-button-shadow scale-105"
-                        : "bg-[#fcfaf5] text-stone-800 hover:bg-amber-100/60 hover:shadow-sm border border-amber-900/20"
-                    }`}
-                  >
-                    {formatEnclosureLabel(btnName)}
-                  </button>
-                ))}
+        <section className="mt-5 rounded-[7px] border border-[#dedfd5] bg-white p-5 sm:p-6">
+          <div className="flex flex-col gap-5">
+            <div>
+              <label htmlFor="species-search" className="mb-2 block text-xs font-extrabold text-[#202427]">{isEs ? "Buscar especie" : "Search species"}</label>
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#505956]" />
+                <input
+                  id="species-search"
+                  type="search"
+                  placeholder={isEs ? "Ej. tapir, Panthera onca o Vivario" : "e.g. tapir, Panthera onca or Vivarium"}
+                  value={searchTerm}
+                  onChange={(event) => setSearchTerm(event.target.value)}
+                  className="h-11 w-full rounded-[5px] border border-[#87958d] bg-white pl-10 pr-3 text-sm text-[#202427] outline-none focus:border-[#285943] focus:ring-2 focus:ring-[#285943]/20"
+                />
               </div>
             </div>
 
-            {/* Status Filter (Completo según Foto 3: En Peligro, Amenazada, Protegida Especial, Preocupación Menor) */}
-            <div className="flex-1">
-              <label className="flex items-center text-sm font-black text-amber-900 uppercase tracking-widest mb-4">
-                <Filter className="w-4 h-4 mr-2 text-amber-700" />
-                {isEs ? "Estado de Conservación" : "Conservation Status"}
-              </label>
-              <div className="flex flex-wrap gap-2.5">
-                {statuses.map((status) => (
-                  <button
-                    key={status}
-                    onClick={() => setSelectedStatus(status)}
-                    className={`px-5 py-2.5 rounded-xl text-sm font-extrabold transition-all duration-200 cursor-pointer will-change-transform hover:-translate-y-0.5 active:translate-y-0.5 active:scale-95 ${
-                      isStatusSelected(status)
-                        ? "wood-texture-bg text-amber-200 border-2 border-amber-600 shadow-md wood-button-shadow scale-105"
-                        : "bg-[#fcfaf5] text-stone-800 hover:bg-amber-100/60 hover:shadow-sm border border-amber-900/20"
-                    }`}
-                  >
-                    {isEs
-                      ? status
-                      : status === "En Peligro de Extinción"
-                      ? "Endangered"
-                      : status === "Amenazada"
-                      ? "Threatened"
-                      : status === "Protegida Especial"
-                      ? "Special Protection"
-                      : status === "Preocupación Menor"
-                      ? "Least Concern"
-                      : status}
-                  </button>
-                ))}
+            <div className="grid gap-5 lg:grid-cols-[1.25fr_0.75fr]">
+              <div>
+                <span className="mb-2 block text-xs font-extrabold text-[#202427]">{isEs ? "Grupo de fauna" : "Wildlife group"}</span>
+                <div className="flex flex-wrap gap-2">
+                  {enclosureButtons.map((name) => (
+                    <button
+                      key={name}
+                      type="button"
+                      onClick={() => setSelectedEnclosure(name)}
+                      className={`rounded-[5px] border px-3 py-2 text-xs font-bold transition-colors ${
+                        isEnclosureSelected(name)
+                          ? "border-[#285943] bg-[#285943] text-white"
+                          : "border-[#b9c5be] bg-[#f5f4ec] text-[#202427] hover:bg-[#e8eee5]"
+                      }`}
+                    >
+                      {formatEnclosureLabel(name)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <label htmlFor="species-status" className="mb-2 block text-xs font-extrabold text-[#202427]">{isEs ? "Conservación en México" : "Conservation status in Mexico"}</label>
+                <select
+                  id="species-status"
+                  value={selectedStatusValue}
+                  onChange={(event) => setSelectedStatus(event.target.value)}
+                  className="h-11 w-full rounded-[5px] border border-[#87958d] bg-white px-3 text-sm text-[#202427] outline-none focus:border-[#285943] focus:ring-2 focus:ring-[#285943]/20"
+                >
+                  {statuses.map((status) => (
+                    <option key={status} value={status}>
+                      {isEs ? status : status === "En Peligro de Extinción" ? "Endangered" : status === "Amenazada" ? "Threatened" : status === "Protegida Especial" ? "Special protection" : status === "Preocupación Menor" ? "Least concern" : "All categories"}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
 
-      {/* 3. Animals Grid Section */}
-      <section className="reveal-on-scroll max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="flex justify-between items-center mb-8">
-          <p className="text-amber-950 font-bold text-lg">
-            {"Mostrando "}<span className="text-amber-700 font-black">{filteredAnimals.length}</span>{" especies nativas encontradas"}
-          </p>
-        </div>
+            <div className="flex justify-end border-t border-[#dedfd5] pt-4">
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchTerm("");
+                  setSelectedEnclosure(enclosureButtons[0] || "Todos");
+                  setSelectedStatus(statuses[0]);
+                }}
+                className="rounded-[5px] border border-[#dedfd5] bg-[#f5f4ec] px-3 py-2 text-xs font-bold text-[#505956] hover:bg-[#e8eee5]"
+              >
+                {isEs ? "Limpiar filtros" : "Clear filters"}
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section className="mt-7">
+          <div className="mb-4 flex items-center justify-between gap-4">
+            <p className="text-sm text-[#505956]">
+              <span className="font-bold text-[#202427]">{filteredAnimals.length}</span> {isEs ? "especies" : "species"}
+            </p>
+            <Link to="/mapa" className="inline-flex items-center gap-2 text-xs font-bold text-[#202427] hover:text-[#285943]">
+              {isEs ? "Explorar por área" : "Explore by area"} <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
 
         {filteredAnimals.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {filteredAnimals.map((animal) => (
               <div
                 key={animal.id}
                 onClick={() => {
-                  recordSpeciesVisit(animal.id, currentLang, "catalog");
                   navigate(`/especies/${animal.id}`);
                 }}
                 className="cursor-pointer group flex flex-col h-full"
@@ -449,23 +438,25 @@ export function Animals() {
             ))}
           </div>
         ) : (
-          <div className="border-2 border-dashed border-amber-300 bg-white rounded-3xl p-16 text-center shadow-lg">
-            <p className="text-stone-800 font-bold mb-6 text-xl">
-              {"No se encontraron animales con los filtros seleccionados."}
+          <div className="rounded-[7px] border border-dashed border-[#b9c5be] bg-white p-12 text-center">
+            <p className="mb-5 text-sm font-semibold text-[#505956]">
+              {isEs ? "No se encontraron especies con los filtros seleccionados." : "No species matched the selected filters."}
             </p>
             <button
+              type="button"
               onClick={() => {
                 setSearchTerm("");
                 setSelectedEnclosure(enclosureButtons[0] || "Todos");
                 setSelectedStatus(statuses[0]);
               }}
-              className="wood-texture-bg text-amber-200 hover:text-white px-8 py-3.5 rounded-2xl text-base font-adventure border-2 border-amber-600 shadow-md hover:scale-105 transition-all wood-button-shadow"
+              className="rounded-[5px] bg-[#285943] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#12372a]"
             >
-              {"Limpiar Filtros"}
+              {isEs ? "Limpiar filtros" : "Clear filters"}
             </button>
           </div>
         )}
-      </section>
+        </section>
+      </div>
 
       {/* 4. Modal de Detalle de Especie con Estilo Aventura */}
       {selectedAnimal && selectedLoc && (
@@ -538,7 +529,7 @@ export function Animals() {
                 {/* Left Column: Image & Audio */}
                 <div className="space-y-6">
                   <div className="rounded-3xl overflow-hidden border-4 border-amber-950 shadow-xl bg-stone-900 h-72 sm:h-80">
-                    <img
+                    <ResilientImage
                       src={selectedAnimal.image}
                       alt={selectedLoc.name}
                       className="w-full h-full object-cover object-center"

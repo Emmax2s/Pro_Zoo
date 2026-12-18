@@ -1,6 +1,4 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router";
-import { ShieldCheck, ChevronRight } from "lucide-react";
 import { 
   loadSexenioInfo, 
   SexenioInfo
@@ -22,15 +20,6 @@ export function EthicsCommittee() {
     <div className="bg-[#f8f9fa] min-h-screen py-6 md:py-10 font-sans text-stone-800">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         
-        {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs text-stone-500 uppercase tracking-wider font-semibold">
-          <Link to="/" className="hover:text-[#731c34] transition-colors">Inicio</Link>
-          <ChevronRight className="w-3.5 h-3.5" />
-          <Link to="/nosotros" className="hover:text-[#731c34] transition-colors">Quienes somos</Link>
-          <ChevronRight className="w-3.5 h-3.5" />
-          <span className="text-[#731c34]">Comité de Ética</span>
-        </div>
-
         {/* Tarjeta de Objetivos del Comité de Ética (FOTO DEL USUARIO) */}
         <div className="reveal-on-scroll interactive-card bg-white rounded-2xl border border-stone-200/90 shadow-sm hover:shadow-xl hover:border-[#e08aa3]/50 transition-all duration-300 p-6 sm:p-10 space-y-6 will-change-transform">
           <div className="space-y-3">

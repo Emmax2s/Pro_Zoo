@@ -1,36 +1,17 @@
 import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router";
-import { 
-  ArrowRight, Users, Heart, TreePine, Calendar, MapPin, Ticket, Clock, 
-  BookOpen, ChevronLeft, ChevronRight, Play, PawPrint, Map
+import {
+  ArrowRight, ChevronLeft, ChevronRight, Clock, Leaf, MapPin, PawPrint,
+  Play, TreePine
 } from "lucide-react";
 import { useZoo } from "../context/ZooContext";
-
-const transparencyBanners = [
-  {
-    image: "/assets/images/plataforma-nacional-transparencia.png",
-    alt: "Plataforma Nacional de Transparencia",
-    href: "https://www.plataformadetransparencia.org.mx/Inicio",
-  },
-  {
-    image: "/assets/images/transparencia-pueblo.png",
-    alt: "Transparencia del Pueblo",
-    href: "https://anticorrupcionybg.gob.mx/transparenciapueblo/",
-  },
-  {
-    image: "/assets/images/transparencia-para-el-pueblo.png",
-    alt: "Plataforma Nacional de Transparencia",
-    href: "https://www.plataformadetransparencia.org.mx/Inicio",
-  },
-  {
-    image: "/assets/images/consulta-transparencia.png",
-    alt: "Consulta Pública INAI (ZooMAT)",
-    href: "https://consultapublicamx.inai.org.mx/vut-web/?idSujetoObigadoParametro=1179&idEntidadParametro=7&idSectorParametro=",
-  },
-];
+import { ResilientImage } from "../components/ResilientImage";
+import { GoogleMapsEmbed } from "../components/GoogleMapsEmbed";
+import { ZOOMAT_DIRECTIONS_URL } from "../utils/zoomatLocation";
+import miguelAlvarezImage from "../../assets/miguel-alvarez-del-toro.jpg";
 
 // ── Hero Carousel (Adaptativo con Fondo Difuminado Ambiental) ─────────────────
-function HeroCarousel() {
+function HeroCarousel({ fallbackImage, caption }: { fallbackImage?: string; caption?: string }) {
   const { slides } = useZoo();
   const [current, setCurrent] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -55,15 +36,28 @@ function HeroCarousel() {
   }, [current, next, slides, total]);
 
   if (total === 0) {
-    return <div className="w-full h-full bg-stone-950" />;
+    return (
+      <div className="relative h-full w-full overflow-hidden bg-[#1e352a]">
+        <ResilientImage
+          src={fallbackImage}
+          alt="Fauna de Chiapas en el Zoológico Regional Miguel Álvarez del Toro"
+          className="h-full w-full object-cover object-center"
+        />
+        {caption && fallbackImage && (
+          <span className="absolute bottom-4 right-4 bg-[#202427]/90 px-3 py-2 text-xs text-white">
+            {caption}
+          </span>
+        )}
+      </div>
+    );
   }
 
   const slide = slides[current];
 
   return (
-    <div className="w-full h-full relative group bg-black overflow-hidden select-none">
+    <div className="relative h-full w-full select-none overflow-hidden bg-[#e8eee8] group">
       {/* Degradados para resaltar botones y texto */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/40 pointer-events-none z-10" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/10 pointer-events-none z-10" />
 
       {/* Renderizado de Slides */}
       {slides.map((s, i) => (
@@ -75,20 +69,22 @@ function HeroCarousel() {
         >
           {s.type === "image" ? (
             <div className="w-full h-full relative bg-stone-950 flex items-center justify-center overflow-hidden">
-              {/* 1. Fondo dinámico desenfocado: cubre todo el marco con los colores de la foto */}
-              <img
+              {/* Fondo desenfocado para rellenar el marco del carrusel */}
+              <ResilientImage
                 src={s.src}
+                fallbackSrc={fallbackImage}
                 alt=""
                 aria-hidden="true"
-                className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-60 scale-125 pointer-events-none select-none transition-all duration-700"
+                className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-45 scale-125 pointer-events-none select-none transition-all duration-700"
               />
-              <div className="absolute inset-0 bg-black/25 pointer-events-none z-0" />
+              <div className="absolute inset-0 bg-black/15 pointer-events-none z-0" />
 
-              {/* 2. Imagen principal: Nítida, en su proporción exacta, nunca se recorta */}
-              <img
+              {/* Imagen principal del carrusel */}
+              <ResilientImage
                 src={s.src}
+                fallbackSrc={fallbackImage}
                 alt={s.alt || "Imagen del carrusel"}
-                className="relative z-10 max-w-full max-h-full w-auto h-auto object-contain object-center select-none drop-shadow-2xl transition-transform duration-700"
+                className="relative z-10 w-full h-full object-cover object-center select-none transition-transform duration-700"
               />
             </div>
           ) : (
@@ -184,7 +180,7 @@ function HeroCarousel() {
       </button>
 
       {/* Puntos indicadoras centrados */}
-      <div className="absolute bottom-12 sm:bottom-16 left-1/2 -translate-x-1/2 z-20 flex gap-1.5 bg-black/60 backdrop-blur-md px-3 py-1 rounded-full border border-amber-400/30 shadow-lg">
+      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex gap-1.5 bg-black/45 backdrop-blur-md px-3 py-1 rounded-full border border-white/25 shadow-lg">
         {slides.map((_, i) => (
           <button
             key={i}
@@ -205,291 +201,209 @@ function HeroCarousel() {
 
 // ── Main Home Page ────────────────────────────────────────────────────────────
 export function Home() {
-  const { animals } = useZoo();
-
-  const highlights = [
-    { icon: Users, title: "50+ Especies", description: "Fauna nativa de Chiapas" },
-    { icon: TreePine, title: "Conservación", description: "Protegemos y rehabilitamos especies en peligro de extinción nativas de nuestra región." },
-    { icon: Heart, title: "Educación", description: "Programas educativos para concientizar sobre la importancia de nuestra biodiversidad." },
+  const { animals, currentLang } = useZoo();
+  const isEs = currentLang === "es";
+  const featuredAnimal = animals.find((animal) => /jaguar/i.test(animal.name)) || animals[0];
+  const featuredAnimals = animals.slice(0, 3);
+  const transparencyResources = [
+    {
+      href: "https://www.plataformadetransparencia.org.mx/",
+      image: "/assets/images/plataforma-nacional-transparencia.png",
+      alt: isEs ? "Plataforma Nacional de Transparencia" : "National Transparency Platform",
+    },
+    {
+      href: "https://transparencia.chiapas.gob.mx/PortalGral/SInformacionPublica",
+      image: "/assets/images/transparencia-pueblo.png",
+      alt: isEs ? "Transparencia para el pueblo de Chiapas" : "Transparency for the people of Chiapas",
+    },
+    {
+      href: "https://transparencia.gob.mx/home.html",
+      image: "/assets/images/transparencia-para-el-pueblo.png",
+      alt: isEs ? "Transparencia para el Pueblo" : "Transparency for the People",
+    },
+    {
+      href: "https://zoomat.transparencia.chiapas.gob.mx/",
+      image: "/assets/images/consulta-transparencia.png",
+      alt: isEs ? "Consulta nuestras obligaciones de transparencia" : "View our transparency obligations",
+    },
   ];
 
   return (
-    <div className="bg-[#faf8f2] text-stone-900">
-      {/* 1. Sección Hero con Carrusel a Marco Completo */}
-      <section className="relative w-full overflow-hidden bg-stone-950 no-reveal">
-        {/* Barra superior de madera */}
-        <div className="wood-texture-bg h-5 sm:h-8 w-full border-t-2 border-b-4 border-[#2b1706] shadow-2xl relative z-30">
-          <div className="absolute inset-x-0 top-0 h-0.5 bg-amber-200/25" />
-          <div className="absolute inset-x-0 bottom-0 h-0.5 bg-black/45" />
-        </div>
-
-        {/* Contenedor Adaptativo Completo */}
-        <div className="w-full h-[360px] xs:h-[400px] sm:h-[500px] md:h-[600px] lg:h-[680px] relative">
-          <HeroCarousel />
-
-          {/* Botones de acción flotantes (Especies, Visita, Mapa) */}
-          <div className="absolute bottom-3 sm:bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center justify-center gap-2 sm:gap-4 w-[94%] max-w-xl px-1">
-            <Link
-              to="/especies"
-              className="flex-1 flex items-center justify-center gap-1.5 py-2 sm:py-3 px-2 rounded-xl bg-black/80 hover:bg-[#731c34] text-white border-2 border-amber-400/80 hover:border-amber-300 backdrop-blur-md shadow-xl transition-all duration-200 hover:-translate-y-0.5 active:scale-95 font-sans font-bold text-xs sm:text-sm tracking-wide group"
-            >
-              <PawPrint className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-300 group-hover:scale-110 transition-transform" />
-              <span>{"Especies"}</span>
-            </Link>
-
-            <Link
-              to="/visita"
-              className="flex-1 flex items-center justify-center gap-1.5 py-2 sm:py-3 px-2 rounded-xl bg-black/80 hover:bg-[#731c34] text-white border-2 border-amber-400/80 hover:border-amber-300 backdrop-blur-md shadow-xl transition-all duration-200 hover:-translate-y-0.5 active:scale-95 font-sans font-bold text-xs sm:text-sm tracking-wide group"
-            >
-              <Ticket className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-300 group-hover:scale-110 transition-transform" />
-              <span>{"Visita"}</span>
-            </Link>
-
-            <Link
-              to="/mapa"
-              className="flex-1 flex items-center justify-center gap-1.5 py-2 sm:py-3 px-2 rounded-xl bg-black/80 hover:bg-[#731c34] text-white border-2 border-amber-400/80 hover:border-amber-300 backdrop-blur-md shadow-xl transition-all duration-200 hover:-translate-y-0.5 active:scale-95 font-sans font-bold text-xs sm:text-sm tracking-wide group"
-            >
-              <span>{"Mapa"}</span>
-            </Link>
-          </div>
-        </div>
-
-        {/* Barra inferior de madera */}
-        <div className="wood-texture-bg h-5 sm:h-8 w-full border-t-2 border-b-4 border-[#2b1706] shadow-2xl relative z-30">
-          <div className="absolute inset-x-0 top-0 h-0.5 bg-amber-200/25" />
-          <div className="absolute inset-x-0 bottom-0 h-0.5 bg-black/45" />
-        </div>
-      </section>
-
-      {/* 2. Sección de Introducción de Cabecera */}
-      <section className="reveal-on-scroll relative bg-[#f7f3e8] border-b border-[#e2d5bd] py-12 md:py-16 overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-20 pointer-events-none"
-          style={{
-            backgroundImage: "radial-gradient(#854d0e 1px, transparent 1px)",
-            backgroundSize: "32px 32px",
-          }}
-        />
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="max-w-4xl space-y-5">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100/90 text-amber-950 text-xs sm:text-sm font-black tracking-wide uppercase shadow-xs border border-amber-300">
-              <TreePine className="w-4 h-4 text-emerald-800" />
-              <span>{"Zoológico Regional Miguel Álvarez del Toro"}</span>
-            </div>
-
-            <h1 className="font-adventure text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-stone-900 leading-[1.15]">
-              {"Bienvenidos al ZOOMAT"}
-            </h1>
-
-            <p className="text-lg md:text-xl text-stone-700 leading-relaxed font-semibold">
-              {"El único zoológico en México dedicado exclusivamente a la conservación, exhibición e investigación de la fauna silvestre nativa del estado de Chiapas en su entorno selvático natural."}
+    <div className="bg-[#f5f4ec] text-[#202427]">
+      <section className="grid min-h-[500px] bg-[#f5f4ec] lg:min-h-[590px] lg:grid-cols-[1.08fr_0.92fr]">
+        <div className="flex items-center justify-center px-6 py-12 sm:px-10 lg:order-2 lg:px-12 lg:py-16 xl:px-16">
+          <div className="mx-auto w-full max-w-xl">
+            <p className="mb-5 flex items-center gap-3 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#285943]">
+              <span className="h-px w-5 bg-[#c49a45]" />
+              {isEs ? "Reserva El Zapotal · Chiapas" : "El Zapotal Reserve · Chiapas"}
             </p>
-
-            <div className="flex flex-wrap gap-3 pt-2">
-              <Link
-                to="/visita"
-                className="inline-flex items-center gap-2.5 wood-texture-bg text-amber-200 hover:text-white border-2 border-amber-600/80 px-6 py-3.5 rounded-xl text-base font-adventure shadow-lg hover:shadow-2xl hover:-translate-y-0.5 transition-all duration-200 wood-button-shadow"
-              >
-                <Ticket className="w-5 h-5 text-amber-400" />
-                <span>{"Planear Visita"}</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-
-              <Link
-                to="/especies"
-                className="inline-flex items-center gap-2.5 bg-white hover:bg-amber-50 text-stone-900 border-2 border-amber-800/30 px-6 py-3.5 rounded-xl text-base font-adventure shadow-md hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200"
-              >
-                <BookOpen className="w-5 h-5 text-emerald-800" />
-                <span>{"Explorar Catálogo"}</span>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. Highlights Section */}
-      <section className="reveal-on-scroll py-14 md:py-20 bg-white border-b border-[#e8dfcf]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
-            {highlights.map((item, index) => (
-              <div
-                key={index}
-                className="interactive-card flex flex-col items-start p-6 rounded-2xl bg-[#faf7ef] border-2 border-[#e6dbc7] hover:border-amber-400 hover:bg-[#fffdf7] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 ease-out shadow-sm group"
-              >
-                <div className="wood-texture-bg p-3.5 rounded-xl mb-4 text-amber-300 border border-amber-600 shadow-md group-hover:scale-105 transition-transform duration-300">
-                  <item.icon className="w-7 h-7" />
-                </div>
-                <h3 className="font-adventure text-xl text-stone-900 mb-2 tracking-wide group-hover:text-amber-900 transition-colors">
-                  {item.title}
-                </h3>
-                <p className="text-stone-600 leading-relaxed font-medium text-base">
-                  {item.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 4. Featured Animals */}
-      <section className="reveal-on-scroll py-14 md:py-20 bg-[#faf6ee] border-b border-[#e2d5bd]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 gap-4">
-            <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-bold uppercase tracking-wider mb-2">
-                <TreePine className="w-3.5 h-3.5 text-emerald-700" />
-                <span>{"Especies"}</span>
-              </div>
-              <h2 className="font-adventure text-3xl sm:text-4xl text-stone-900 tracking-wide">
-                Especies
-              </h2>
-              <p className="text-stone-600 max-w-2xl font-semibold text-base mt-1">
-                {"Conoce algunos de nuestros habitantes más emblemáticos que protegemos en el zoológico."}
+            <h1 className="font-adventure text-5xl font-extrabold leading-[1.05] text-[#12372a] sm:text-6xl lg:text-[4.25rem] xl:text-[5rem]">
+              {isEs ? <>La fauna de<br />Chiapas, <span className="font-serif font-medium italic text-[#285943]">de cerca</span></> : <>Chiapas wildlife,<br /><span className="font-serif font-medium italic text-[#285943]">up close</span></>}
+            </h1>
+            <p className="mt-6 max-w-lg text-sm leading-7 text-[#505956] sm:text-base">
+              {isEs
+                ? "Conoce la fauna nativa de Chiapas en el Zoológico Regional Miguel Álvarez del Toro, en el corazón de El Zapotal."
+                : "Meet native Chiapas wildlife at the Miguel Álvarez del Toro Regional Zoo, in the heart of El Zapotal."}
+            </p>
+            <nav aria-label={isEs ? "Accesos rápidos" : "Quick links"} className="mt-6 border-t border-[#dedfd5] pt-4">
+              <p className="mb-3 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#505956]">
+                {isEs ? "Accesos rápidos" : "Quick links"}
               </p>
-            </div>
-            <Link
-              to="/especies"
-              className="font-adventure text-sm text-amber-950 bg-amber-300 hover:bg-amber-400 border-2 border-amber-500 px-5 py-2.5 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 flex items-center gap-2"
-            >
-              <span>{"Ver catálogo completo"}</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {animals.length === 0 ? (
-              <div className="col-span-full text-center py-10 bg-white rounded-2xl border-2 border-dashed border-amber-300">
-                <p className="text-stone-800 font-bold text-base">
-                  {"No hay especies registradas actualmente."}
-                </p>
-              </div>
-            ) : (
-              animals.slice(0, 3).map((animal) => (
-                <div
-                  key={animal.id}
-                  className="interactive-card bg-white rounded-2xl overflow-hidden border-2 border-[#e6dbc7] shadow-md hover:shadow-xl hover:border-amber-400 transition-all duration-300 group flex flex-col"
-                >
-                  <div className="relative h-72 sm:h-80 overflow-hidden bg-stone-900">
-                    <img
-                      src={animal.image}
-                      alt={animal.name}
-                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="card-badge absolute top-3 left-3 bg-stone-950/80 backdrop-blur-md text-amber-300 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border border-amber-400/30">
-                      {animal.status}
-                    </div>
-                  </div>
-                  <div className="p-5 flex items-center justify-between gap-2 flex-1 bg-white">
-                    <h3 className="font-adventure text-xl text-stone-900 group-hover:text-amber-900 transition-colors">
-                      {animal.name}
-                    </h3>
-                    <Link
-                      to={`/especies/${animal.id}`}
-                      className="text-emerald-900 hover:text-emerald-950 font-adventure text-xs bg-emerald-50 hover:bg-emerald-100 px-3.5 py-1.5 rounded-lg border border-emerald-300 transition-all"
-                    >
-                      {"Ver más →"}
-                    </Link>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Visit Info */}
-      <section className="reveal-on-scroll py-14 md:py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="wood-texture-dark rounded-3xl p-6 md:p-12 text-white overflow-hidden relative shadow-2xl border-4 border-amber-700/60">
-            <div className="absolute inset-0 bg-stone-950/80 pointer-events-none" />
-
-            <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-              <div>
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-bold tracking-widest uppercase mb-4 border border-amber-400/30">
-                  <Calendar className="w-3.5 h-3.5" />
-                  <span>{"Tu visita"}</span>
-                </div>
-                <h2 className="font-adventure text-2xl md:text-4xl mb-4 tracking-wide text-white">
-                  {"Planifica tu recorrido"}
-                </h2>
-                <p className="text-stone-300 text-base mb-6 leading-relaxed font-medium">
-                  {"Estamos abiertos de martes a domingo. Ven y vive una experiencia educativa inmersiva para toda la familia en el corazón de la selva."}
-                </p>
-
-                <div className="space-y-3 mb-6">
-                  <div className="flex items-center gap-3 text-stone-200 bg-black/40 p-3.5 rounded-xl border border-amber-900/60">
-                    <Clock className="w-5 h-5 text-amber-400 flex-shrink-0" />
-                    <div>
-                      <p className="font-bold text-white text-sm">{"Horario de apertura"}</p>
-                      <p className="text-xs text-amber-200">{"Martes a Domingo: 9:00 - 17:00"}</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3 text-stone-200 bg-black/40 p-3.5 rounded-xl border border-amber-900/60">
-                    <MapPin className="w-5 h-5 text-amber-400 flex-shrink-0" />
-                    <div>
-                      <p className="font-bold text-white text-sm">{"Ubicación"}</p>
-                      <p className="text-xs text-amber-200">{"Calzada Cerro Hueco, Tuxtla Gutiérrez"}</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3 text-stone-200 bg-black/40 p-3.5 rounded-xl border border-amber-900/60">
-                    <Ticket className="w-5 h-5 text-amber-400 flex-shrink-0" />
-                    <div>
-                      <p className="font-bold text-white text-sm">{"Admisión"}</p>
-                      <p className="text-xs text-amber-200">{"Entrada general: $30 MXN"}</p>
-                    </div>
-                  </div>
-                </div>
-
-                <Link
-                  to="/visita"
-                  className="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-stone-950 px-6 py-3 rounded-xl font-adventure text-base transition-all shadow-md wood-button-shadow"
-                >
-                  <span>{"Ver Más Detalles"}</span>
-                  <ArrowRight className="w-4 h-4" />
+              <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                <Link to="/especies" className="group inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[5px] border border-[#d5ddd7] bg-white/70 px-2 py-2 text-[11px] font-bold text-[#202427] transition-colors hover:border-[#285943] hover:bg-[#e8eee5] sm:gap-2 sm:px-3 sm:text-xs">
+                  <PawPrint className="h-4 w-4 shrink-0 text-[#285943]" />
+                  {isEs ? "Especies" : "Species"}
+                </Link>
+                <Link to="/visita" className="group inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[5px] border border-[#d5ddd7] bg-white/70 px-2 py-2 text-[11px] font-bold text-[#202427] transition-colors hover:border-[#285943] hover:bg-[#e8eee5] sm:gap-2 sm:px-3 sm:text-xs">
+                  <Clock className="h-4 w-4 shrink-0 text-[#285943]" />
+                  {isEs ? "Visita" : "Visit"}
+                </Link>
+                <Link to="/mapa" className="group inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[5px] border border-[#d5ddd7] bg-white/70 px-2 py-2 text-[11px] font-bold text-[#202427] transition-colors hover:border-[#285943] hover:bg-[#e8eee5] sm:gap-2 sm:px-3 sm:text-xs">
+                  <MapPin className="h-4 w-4 shrink-0 text-[#285943]" />
+                  {isEs ? "Mapa" : "Map"}
                 </Link>
               </div>
+            </nav>
+          </div>
+        </div>
+        <div className="relative min-h-[320px] overflow-hidden bg-[#334a3e] sm:min-h-[440px] lg:order-1 lg:min-h-0">
+          <HeroCarousel
+            fallbackImage={featuredAnimal?.image || ""}
+            caption={featuredAnimal ? `${featuredAnimal.name} · ${featuredAnimal.scientificName}` : ""}
+          />
+        </div>
+      </section>
 
-              <div className="relative h-72 sm:h-96 rounded-2xl overflow-hidden bg-stone-900 border-2 border-amber-600/60 shadow-xl">
-                <iframe
-                  title="Google Maps ZooMAT"
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3820.612711003444!2d-93.0975618!3d16.7460298!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x85ed272bc9776d63%3A0xc3f6a2c2622fbb95!2sZool%C3%B3gico%20Regional%20Miguel%20%C3%81lvarez%20del%20Toro!5e0!3m2!1ses!2smx!45"
-                  className="w-full h-full border-0"
-                  allowFullScreen
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  {...({ credentialless: "" } as Record<string, string>)}
-                />
+      <section className="mx-auto max-w-7xl px-5 py-14 sm:px-6 sm:py-16">
+        <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="mb-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#285943]">{isEs ? "Fauna nativa" : "Native wildlife"}</p>
+            <h2 className="font-adventure text-3xl font-extrabold text-[#202427] sm:text-[2.7rem]">{isEs ? "Conoce la fauna de Chiapas" : "Meet Chiapas wildlife"}</h2>
+          </div>
+          <Link to="/especies" className="inline-flex items-center gap-2 text-xs font-bold text-[#202427] underline underline-offset-4 hover:text-[#285943]">
+            {isEs ? "Ver todas las especies" : "See all species"} <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+        <div className="grid gap-7 md:grid-cols-3">
+          {featuredAnimals.length ? featuredAnimals.map((animal) => (
+            <Link key={animal.id} to={`/especies/${animal.id}`} className="group min-w-0">
+              <div className="aspect-[1.38] overflow-hidden rounded-[6px] bg-[#edf0ee]">
+                <ResilientImage src={animal.image} alt={animal.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
               </div>
+              <div className="flex items-center justify-between gap-3 pt-3">
+                <div className="min-w-0">
+                  <h3 className="truncate text-lg font-extrabold text-[#202427]">{animal.name}</h3>
+                  <p className="mt-1 truncate font-serif text-sm italic text-[#505956]">{animal.scientificName}</p>
+                </div>
+                <ArrowRight className="h-5 w-5 shrink-0 text-[#285943] transition-transform group-hover:translate-x-1" />
+              </div>
+            </Link>
+          )) : (
+            <div className="col-span-full border border-dashed border-[#b9c5be] bg-white p-8 text-center text-sm text-[#505956]">
+              {isEs ? "El catálogo de especies se está actualizando." : "The species catalogue is being updated."}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-5 pb-14 sm:px-6 sm:pb-16">
+        <div className="grid overflow-hidden rounded-[7px] border border-[#dedfd5] bg-[#e8eee5] md:grid-cols-[240px_1fr]">
+          <div className="min-h-64 bg-[#edf0ee] md:min-h-[300px]">
+            <img
+              src={miguelAlvarezImage}
+              alt={isEs ? "Miguel Álvarez del Toro" : "Miguel Álvarez del Toro"}
+              className="h-full min-h-64 w-full object-cover object-top md:min-h-[300px]"
+            />
+          </div>
+          <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10">
+            <p className="mb-3 flex items-center gap-3 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#285943]">
+              <span className="h-px w-5 bg-[#c49a45]" />
+              {isEs ? "Historia del ZooMAT" : "ZooMAT history"}
+            </p>
+            <h2 className="font-adventure text-2xl font-extrabold leading-tight text-[#12372a] sm:text-3xl">
+              {isEs ? "Una vida dedicada a la fauna de Chiapas" : "A life devoted to Chiapas wildlife"}
+            </h2>
+            <p className="mt-4 max-w-5xl text-justify text-sm leading-7 text-[#505956]">
+              {isEs
+                ? "Catalogado por la comunidad internacional como «el último naturalista del siglo XX», Miguel Álvarez del Toro (1917-1996) fue un científico autodidacta que dedicó más de cincuenta años al estudio y conservación de la biodiversidad de Chiapas. Llegó a Tuxtla Gutiérrez en 1942 y fundó el primer zoológico regional, consolidando posteriormente el ZooMAT en la reserva El Zapotal bajo una visión pionera: exhibir únicamente fauna nativa en hábitats naturales. Autor de nueve libros fundamentales y descubridor de nuevas especies, su legado científico y conservacionista fue reconocido mundialmente con galardones como el Premio Paul Getty y su inclusión en el cuadro de honor Global-500."
+                : "Recognized by the international community as “the last naturalist of the 20th century,” Miguel Álvarez del Toro (1917–1996) was a self-taught scientist who dedicated more than fifty years to studying and conserving Chiapas's biodiversity. He arrived in Tuxtla Gutiérrez in 1942 and founded the first regional zoo, later establishing ZooMAT in El Zapotal Reserve with a pioneering vision: to exhibit only native wildlife in natural habitats. Author of nine foundational books and discoverer of new species, his scientific and conservation legacy was recognized worldwide with honors such as the Paul Getty Award and inclusion on the Global 500 Roll of Honour."}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-5 py-14 sm:px-6 sm:py-16">
+        <div className="grid overflow-hidden rounded-[7px] bg-[#12372a] md:grid-cols-2">
+          <div className="min-h-64 bg-[#334a3e]">
+            <GoogleMapsEmbed
+              title={isEs ? "Mapa de cómo llegar al ZooMAT" : "Map showing how to get to ZooMAT"}
+              className="h-full min-h-[280px] w-full border-0 md:min-h-[360px]"
+              openMapLabel={isEs ? "Abrir mapa" : "Open map"}
+              unsupportedMessage={isEs ? "El mapa no se puede mostrar en este navegador." : "The map cannot be displayed in this browser."}
+            />
+          </div>
+          <div className="flex flex-col items-start justify-center p-7 text-white sm:p-10">
+            <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#b2dec8]">{isEs ? "Planea tu visita" : "Plan your visit"}</p>
+            <h2 className="font-adventure text-3xl font-extrabold sm:text-4xl">{isEs ? "Cómo llegar al ZooMAT" : "Getting to ZooMAT"}</h2>
+            <p className="mt-4 max-w-lg text-sm leading-6 text-[#e2e8e4]">
+              {isEs
+                ? "Visítanos en la Reserva El Zapotal, al sur de Tuxtla Gutiérrez."
+                : "Visit us at El Zapotal Reserve, south of Tuxtla Gutiérrez."}
+            </p>
+            <p className="mt-4 inline-flex items-start gap-2 text-xs leading-5 text-[#e2e8e4]">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#b2dec8]" />
+              <span>Calzada Cerro Hueco s/n, Col. El Zapotal, Tuxtla Gutiérrez, Chiapas.</span>
+            </p>
+            <a
+              href={ZOOMAT_DIRECTIONS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 inline-flex items-center gap-2 rounded-[5px] bg-[#f5f4ec] px-4 py-3 text-xs font-bold text-[#12372a] transition-colors hover:bg-white"
+            >
+              {isEs ? "Abrir indicaciones" : "Open directions"}
+              <ArrowRight className="h-4 w-4" />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-[#dedfd5] bg-[#f5f4ec] py-14 sm:py-16">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6">
+          <div>
+            <p className="mb-3 flex items-center gap-3 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#285943]"><span className="h-px w-5 bg-[#c49a45]" />{isEs ? "Conservación regional" : "Regional conservation"}</p>
+            <h2 className="font-adventure text-3xl font-extrabold text-[#202427] sm:text-[2.7rem]">{isEs ? "El Zapotal y su fauna" : "El Zapotal and its wildlife"}</h2>
+            <p className="mt-4 max-w-2xl text-sm leading-7 text-[#505956]">
+              {isEs
+                ? "En la reserva El Zapotal, el ZooMAT trabaja para conservar la fauna nativa de Chiapas, incluidas especies que solo viven en el estado. Su labor abarca el cuidado de animales, la investigación y la educación ambiental."
+                : "At El Zapotal Reserve, ZooMAT works to protect native Chiapas wildlife, including species found only in the state. Its work includes animal care, research and environmental education."}
+            </p>
+            <div className="mt-5 flex flex-wrap gap-5 text-xs font-bold text-[#202427]">
+              <span className="inline-flex items-center gap-2"><Leaf className="h-4 w-4 text-[#285943]" />{isEs ? "Conservación" : "Conservation"}</span>
+              <span className="inline-flex items-center gap-2"><PawPrint className="h-4 w-4 text-[#285943]" />{isEs ? "Educación" : "Education"}</span>
+              <span className="inline-flex items-center gap-2"><TreePine className="h-4 w-4 text-[#285943]" />{isEs ? "Investigación" : "Research"}</span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Banners de Transparencia */}
-      <section className="reveal-on-scroll pt-6 pb-4 sm:pt-8 sm:pb-6 bg-[#faf8f2]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            {transparencyBanners.map((banner, idx) => (
+      <section aria-labelledby="transparency-links-title" className="border-t border-[#dedfd5] bg-[#f5f4ec] py-8 sm:py-10">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6">
+          <h2 id="transparency-links-title" className="sr-only">
+            {isEs ? "Portales de transparencia" : "Transparency portals"}
+          </h2>
+          <nav aria-label={isEs ? "Portales de transparencia" : "Transparency portals"} className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+            {transparencyResources.map((resource) => (
               <a
-                key={`${banner.image}-${banner.href}`}
-                href={banner.href}
+                key={resource.image}
+                href={resource.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="interactive-card group block overflow-hidden rounded-xl border border-stone-200 bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-amber-400 hover:shadow-md"
+                className="flex aspect-[3.1/1] items-center justify-center overflow-hidden rounded-xl border border-[#dedfd5] bg-white p-1 shadow-sm transition-transform hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#285943]"
               >
-                <img
-                  src={banner.image}
-                  alt={banner.alt}
-                  loading="lazy"
-                  className="block w-full max-w-full h-auto aspect-[3.2/1] object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <span className="sr-only">Abrir {banner.alt}</span>
+                <img src={resource.image} alt={resource.alt} loading="lazy" className="h-full w-full object-contain" />
               </a>
             ))}
-          </div>
+          </nav>
         </div>
       </section>
     </div>

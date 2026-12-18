@@ -27,13 +27,13 @@ import enrutador_semantico
 # ==============================================================================
 
 # Perfil ligero VM | Req: 8 GB RAM sin GPU / 8 GB RAM + GPU 4 GB VRAM (~2.0 GB disco)
-# MODELO_OLLAMA_LOCAL = "llama3.2:3b"
+MODELO_OLLAMA_LOCAL = "llama3.2:3b"
 
 # Base 8B equilibrado | Req: 16 GB RAM sin GPU / 8 GB RAM + GPU 8 GB VRAM (~4.9 GB disco)
 # MODELO_OLLAMA_LOCAL = "llama3.1:8b"
 
 # Máxima precisión RAG | Req: 32 GB RAM sin GPU / 16 GB RAM + GPU 12 GB VRAM (~9.0 GB disco)
-MODELO_OLLAMA_LOCAL = "qwen2.5:14b"
+# MODELO_OLLAMA_LOCAL = "qwen2.5:14b"
 
 # Directorios base y persistencia
 DIR_BASE = os.path.dirname(os.path.abspath(__file__))
@@ -1263,7 +1263,7 @@ def verificar_interaccion_basica(pregunta, idioma='es'):
             return "A pleasure to assist you! If you have any further questions about ZooMAT species or services, feel free to ask."
         return "¡Es un gusto ayudarte! Si tienes alguna otra duda sobre nuestras especies o servicios en el ZooMAT, con confianza pregúntame."
 
-    # 9. Detector avanzado de "teclazos" (Gibberish) palabra por palabra
+    # 9. Detector de "teclazos" (Gibberish) palabra por palabra
     patrones_teclado = r'(asdf|qwer|zxcv|hjkl|jk|kj|sj|js|jd|dj|lj|jl|hj|jh|gf|fg|df|fd|vc|cv|zx|xz|qw|wq|fk|kf|dk|kd)'
     tokens_taxonomia_validos = {
         tok for k in list(motor_rag.TAXONOMIA_MAPA.keys()) + list(motor_rag.ESPECIES_CONOCIDAS.keys())

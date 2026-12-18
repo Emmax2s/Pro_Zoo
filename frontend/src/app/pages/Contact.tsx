@@ -1,6 +1,18 @@
-import { Mail, Phone, MapPin, Clock, Facebook, Instagram, TreePine } from "lucide-react";
+import { Link } from "react-router";
+import {
+  ArrowRight,
+  Clock3,
+  Facebook,
+  Instagram,
+  Mail,
+  MapPin,
+  Phone,
+} from "lucide-react";
+import { useZoo } from "../context/ZooContext";
+import { GoogleMapsEmbed } from "../components/GoogleMapsEmbed";
+import { ZOOMAT_DIRECTIONS_URL } from "../utils/zoomatLocation";
 
-function Tiktok({ className }: { className?: string }) {
+function TikTokIcon({ className }: { className?: string }) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -11,6 +23,7 @@ function Tiktok({ className }: { className?: string }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
+      aria-hidden="true"
     >
       <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
     </svg>
@@ -18,141 +31,117 @@ function Tiktok({ className }: { className?: string }) {
 }
 
 export function Contact() {
+  const { currentLang } = useZoo();
+  const isEs = currentLang === "es";
   const contactInfo = [
     {
       icon: Phone,
-      title: "Teléfono",
-      details: ["(961) 614-4700", "Lun-Vie 9:00-17:00"],
-      links: ["tel:+529616144700", null],
+      title: isEs ? "Teléfono" : "Phone",
+      details: ["(961) 614-4700", isEs ? "Lun–Vie, 9:00–17:00" : "Mon–Fri, 9:00 AM–5:00 PM"],
+      href: "tel:+529616144700",
     },
     {
       icon: Mail,
-      title: "Email",
-      details: ["contacto@zoologico.gob.mx", "Respuesta en 24-48 horas"],
-      links: ["mailto:contacto@zoologico.gob.mx", null],
+      title: isEs ? "Correo electrónico" : "Email",
+      details: ["contacto@zoologico.gob.mx", isEs ? "Respuesta en 24–48 horas" : "Reply within 24–48 hours"],
+      href: "mailto:contacto@zoologico.gob.mx",
     },
     {
       icon: MapPin,
-      title: "Dirección",
+      title: isEs ? "Dirección" : "Address",
       details: ["Calzada Cerro Hueco s/n", "Tuxtla Gutiérrez, Chiapas"],
-      links: [null, null],
     },
     {
-      icon: Clock,
-      title: "Horario de Atención",
-      details: ["Martes a Domingo: 9:00 - 17:00", "Lunes cerrado por mantenimiento"],
-      links: [null, null],
+      icon: Clock3,
+      title: isEs ? "Horario de atención" : "Opening hours",
+      details: [isEs ? "Martes a domingo: 8:30–16:30" : "Tuesday to Sunday: 8:30 AM–4:30 PM", isEs ? "Lunes cerrado" : "Closed Mondays"],
     },
   ];
 
   return (
-    <div className="min-h-screen bg-[#faf8f2] text-stone-900 pb-20">
-      {/* 1. Header Banner matching photo 1 style */}
-      <section className="reveal-on-scroll relative bg-[#f7f3e8] border-b-4 border-[#2b1706] py-14 md:py-20 overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-20 pointer-events-none"
-          style={{
-            backgroundImage: "radial-gradient(#854d0e 1px, transparent 1px)",
-            backgroundSize: "32px 32px",
-          }}
-        />
+    <div className="min-h-screen bg-[#f5f4ec] pb-14 text-[#202427]">
+      <div className="mx-auto max-w-7xl px-5 pt-5 sm:px-6">
+        <div className="mb-5 flex items-center gap-2 text-xs text-[#505956]">
+          <Link to="/" className="hover:text-[#285943]">{isEs ? "Inicio" : "Home"}</Link>
+          <span aria-hidden="true">/</span>
+          <span className="font-bold text-[#202427]">{isEs ? "Contacto" : "Contact"}</span>
+        </div>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="max-w-4xl space-y-6">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-100/90 text-amber-950 text-xs sm:text-sm font-black tracking-wide uppercase shadow-xs border border-amber-300">
-              <TreePine className="w-4 h-4 text-emerald-800" />
-              <span>{"Zoológico Regional Miguel Álvarez del Toro"}</span>
-            </div>
-
-            <h1 className="font-adventure text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-stone-900 leading-[1.1] text-adventure-shadow">
-              {"Contacto"}
+        <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="mb-2 flex items-center gap-3 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#285943]">
+              <span className="h-px w-5 bg-[#c49a45]" />
+              {isEs ? "Estamos para ayudarte" : "We're here to help"}
+            </p>
+            <h1 className="font-adventure text-4xl font-extrabold text-[#12372a] sm:text-5xl">
+              {isEs ? "Contacto y ubicación" : "Contact and location"}
             </h1>
-
-            <p className="text-xl md:text-2xl text-stone-700 leading-relaxed font-semibold">
-              {"Estamos aquí para ayudarte. Contáctanos para cualquier consulta."}
-            </p>
           </div>
+          <p className="max-w-md text-sm leading-6 text-[#505956]">
+            {isEs ? "Encuentra el ZooMAT y comunícate con nuestro equipo." : "Find ZooMAT and get in touch with our team."}
+          </p>
         </div>
 
-        {/* Rustic Wood Beam */}
-        <div className="wood-texture-bg h-5 sm:h-6 w-full border-t border-b-2 border-amber-950/80 shadow-md mt-10" />
-      </section>
-
-      {/* 2. Contact Details & Social */}
-      <div className="reveal-on-scroll max-w-7xl mx-auto px-4 sm:px-6 py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
-          {/* Contact Cards */}
-          <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {contactInfo.map((info, index) => (
-              <div
-                key={index}
-                className="interactive-card bg-white rounded-3xl shadow-lg p-6 md:p-7 border-2 border-[#e2d5bd] hover:-translate-y-1.5 hover:shadow-xl hover:border-amber-500/40 transition-all duration-200 will-change-transform group flex items-center"
-              >
-                <div className="flex items-start gap-4 min-w-0">
-                  <div className="wood-texture-bg p-3.5 rounded-2xl text-amber-200 border border-amber-600 shadow-sm shrink-0 group-hover:scale-110 transition-transform duration-200">
-                    <info.icon className="w-6 h-6" />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="font-adventure text-xl text-[#2b1810] mb-1">{info.title}</h3>
-                    {info.details.filter(Boolean).map((detail, idx) => (
-                      <p key={idx} className="text-stone-700 text-base font-medium break-words">
-                        {info.links && info.links[idx] ? (
-                          <a href={info.links[idx]} className="text-amber-900 font-bold hover:underline break-all">
-                            {detail}
-                          </a>
-                        ) : (
-                          detail
-                        )}
-                      </p>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Redes Oficiales */}
-          <div className="wood-texture-bg rounded-3xl shadow-2xl p-7 md:p-8 text-amber-100 border-2 border-amber-600 hover:border-amber-500 transition-colors duration-300 flex flex-col justify-between">
+        <section className="grid overflow-hidden rounded-[7px] border border-[#dedfd5] bg-white lg:grid-cols-[1.4fr_0.6fr]">
+          <GoogleMapsEmbed
+            title={isEs ? "Mapa de ubicación del ZooMAT" : "ZooMAT location map"}
+            className="h-72 w-full border-0 sm:h-96"
+            openMapLabel={isEs ? "Abrir mapa" : "Open map"}
+            unsupportedMessage={isEs ? "El mapa no se puede mostrar en este navegador." : "The map cannot be displayed in this browser."}
+          />
+          <div className="flex flex-col justify-between bg-[#12372a] p-6 text-white sm:p-8">
             <div>
-              <h3 className="font-adventure text-2xl text-amber-200 mb-2">{"Síguenos en Redes Sociales"}</h3>
-              <p className="text-amber-100/90 text-sm mb-6 font-medium">
-                {"Sigue las redes oficiales de ZooMAT"}
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#b2dec8]">{isEs ? "Visítanos" : "Visit us"}</p>
+              <h2 className="mt-2 text-2xl font-extrabold">{isEs ? "Reserva El Zapotal" : "El Zapotal Reserve"}</h2>
+              <p className="mt-3 text-sm leading-6 text-white/80">
+                Calzada Cerro Hueco s/n, Col. El Zapotal, Tuxtla Gutiérrez, Chiapas.
               </p>
-              <div className="flex gap-4">
-                <a
-                  href="https://www.tiktok.com/@zoomat.oficial"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title="TikTok Oficial"
-                  className="bg-black/40 hover:bg-black/60 p-3.5 rounded-2xl border border-amber-500/40 text-amber-200 hover:text-white transition-all duration-200 hover:scale-115 hover:-translate-y-1 active:scale-90 shadow-md will-change-transform"
-                >
-                  <Tiktok className="w-6 h-6" />
-                </a>
-                <a
-                  href="https://www.facebook.com/ZoomatOficial/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title="Facebook Oficial"
-                  className="bg-black/40 hover:bg-black/60 p-3.5 rounded-2xl border border-amber-500/40 text-amber-200 hover:text-white transition-all duration-200 hover:scale-115 hover:-translate-y-1 active:scale-90 shadow-md will-change-transform"
-                >
-                  <Facebook className="w-6 h-6" />
-                </a>
-                <a
-                  href="https://www.instagram.com/zoomatoficial_/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title="Instagram Oficial"
-                  className="bg-black/40 hover:bg-black/60 p-3.5 rounded-2xl border border-amber-500/40 text-amber-200 hover:text-white transition-all duration-200 hover:scale-115 hover:-translate-y-1 active:scale-90 shadow-md will-change-transform"
-                >
-                  <Instagram className="w-6 h-6" />
-                </a>
+              <div className="mt-5 flex items-start gap-3 border-t border-white/20 pt-4 text-xs leading-5 text-white/80">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#b2dec8]" />
+                <span>{isEs ? "Abierto de martes a domingo · 8:30 a 16:30" : "Open Tuesday to Sunday · 8:30 AM to 4:30 PM"}</span>
               </div>
             </div>
-            <p className="text-amber-200/90 text-xs mt-6 font-medium">
-              {"Comparte tus fotos con #ZooMAT"}
-            </p>
+            <a
+              href={ZOOMAT_DIRECTIONS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-7 inline-flex items-center justify-between gap-3 rounded-[5px] bg-[#f5f4ec] px-4 py-3 text-xs font-bold text-[#12372a] hover:bg-white"
+            >
+              {isEs ? "Cómo llegar" : "Get directions"}
+              <ArrowRight className="h-4 w-4" />
+            </a>
           </div>
-        </div>
+        </section>
+
+        <section className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {contactInfo.map(({ icon: Icon, title, details, href }) => (
+            <article key={title} className="rounded-[6px] border border-[#dedfd5] bg-white p-4">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#e8eee5] text-[#285943]"><Icon className="h-4 w-4" /></span>
+                <h2 className="text-sm font-extrabold">{title}</h2>
+              </div>
+              <div className="mt-3 space-y-1 pl-12 text-xs leading-5 text-[#505956]">
+                {details.map((detail, index) => (
+                  <p key={detail}>
+                    {href && index === 0 ? <a href={href} className="font-semibold text-[#285943] hover:underline">{detail}</a> : detail}
+                  </p>
+                ))}
+              </div>
+            </article>
+          ))}
+        </section>
+
+        <section className="mt-5 flex flex-col gap-5 rounded-[7px] border border-[#dedfd5] bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+          <div>
+            <p className="text-sm font-extrabold">{isEs ? "Síguenos en redes sociales" : "Follow us on social media"}</p>
+            <p className="mt-1 text-xs text-[#505956]">{isEs ? "Encuentra las noticias y actividades del ZooMAT." : "Find ZooMAT news and activities."}</p>
+          </div>
+          <div className="flex gap-2">
+            <a href="https://www.tiktok.com/@zoomat.oficial" target="_blank" rel="noopener noreferrer" aria-label="TikTok ZooMAT" className="flex h-10 w-10 items-center justify-center rounded-[5px] border border-[#dedfd5] text-[#285943] hover:bg-[#e8eee5]"><TikTokIcon className="h-4 w-4" /></a>
+            <a href="https://www.facebook.com/ZoomatOficial/" target="_blank" rel="noopener noreferrer" aria-label="Facebook ZooMAT" className="flex h-10 w-10 items-center justify-center rounded-[5px] border border-[#dedfd5] text-[#285943] hover:bg-[#e8eee5]"><Facebook className="h-4 w-4" /></a>
+            <a href="https://www.instagram.com/zoomatoficial_/" target="_blank" rel="noopener noreferrer" aria-label="Instagram ZooMAT" className="flex h-10 w-10 items-center justify-center rounded-[5px] border border-[#dedfd5] text-[#285943] hover:bg-[#e8eee5]"><Instagram className="h-4 w-4" /></a>
+          </div>
+        </section>
       </div>
     </div>
   );

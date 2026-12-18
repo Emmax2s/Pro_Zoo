@@ -1,261 +1,195 @@
-import { Clock, MapPin, Ticket, CreditCard, Users, Info, Car, Bus, AlertCircle, TreePine, Navigation } from "lucide-react";
+import { Link } from "react-router";
+import {
+  ArrowRight,
+  Bus,
+  CalendarDays,
+  Car,
+  Check,
+  Clock3,
+  CreditCard,
+  MapPin,
+  Users,
+} from "lucide-react";
+import { useZoo } from "../context/ZooContext";
+import { GoogleMapsEmbed } from "../components/GoogleMapsEmbed";
+import { ZOOMAT_DIRECTIONS_URL } from "../utils/zoomatLocation";
+import heroImage from "../../assets/fachada-zoomat.jpg";
+
+const admissionOptions = [
+  { label: "Adultos", description: "Mayores de 12 años", price: 30 },
+  { label: "Niñas y niños", description: "De 3 a 12 años", price: 15 },
+  { label: "Estudiantes", description: "Con credencial vigente", price: 20 },
+  { label: "Personas adultas mayores", description: "Mayores de 60 años", price: 15 },
+  { label: "Menores de 3 años", description: "Entrada sin costo", price: 0 },
+];
+
+const visitTips = [
+  "Usa calzado cómodo para caminar por los senderos.",
+  "Lleva agua, protector solar y repelente.",
+  "Respeta las vallas y no alimentes a los animales.",
+  "No utilices flash al fotografiar a las especies.",
+  "Mantén limpio el entorno y usa los contenedores.",
+  "El recorrido completo puede tomar varias horas.",
+];
 
 export function Visit() {
-  const prices = [
-    { type: "Adultos", price: "$30 MXN", description: "Mayores de 12 años" },
-    { type: "Niños", price: "$15 MXN", description: "De 3 a 12 años" },
-    { type: "Estudiantes", price: "$20 MXN", description: "Con credencial vigente" },
-    { type: "Adultos Mayores", price: "$15 MXN", description: "Mayores de 60 años" },
-    { type: "Menores de 3 años", price: "Gratis", description: "Entrada sin costo" },
-  ];
-
-  const schedule = [
-    { day: "Martes a Domingo", hours: "8:30 AM - 4:30 PM", note: "Último acceso al parque: 3:30 PM" },
-    { day: "Lunes", hours: "Cerrado", note: "Mantenimiento y descanso de fauna silvestre" },
-  ];
-
-  const recommendations = [
-    "Usa calzado cómodo y antiderrapante para los senderos empedrados",
-    "Lleva protector solar biodegradable y repelente de mosquitos",
-    "Lleva agua para hidratarte (por favor conserva tus botellas)",
-    "Respeta las vallas de seguridad y no alimentes a los animales",
-    "Mantén limpio el entorno utilizando los contenedores ecológicos",
-    "No utilices flash al tomar fotografías para no estresar a los ejemplares"
-  ];
-
+  const { currentLang } = useZoo();
+  const isEs = currentLang === "es";
   return (
-    <div className="min-h-screen bg-[#faf8f2] text-stone-900 pb-20">
-      {/* 1. Header Banner matching photo 1 style */}
-      <section className="reveal-on-scroll relative bg-[#f7f3e8] border-b-4 border-[#2b1706] py-14 md:py-20 overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-20 pointer-events-none"
-          style={{
-            backgroundImage: "radial-gradient(#854d0e 1px, transparent 1px)",
-            backgroundSize: "32px 32px",
-          }}
-        />
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="max-w-4xl space-y-6">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-100/90 text-amber-950 text-xs sm:text-sm font-black tracking-wide uppercase shadow-xs border border-amber-300">
-              <TreePine className="w-4 h-4 text-emerald-800" />
-              <span>ZOOLÓGICO REGIONAL MIGUEL ÁLVAREZ DEL TORO</span>
-            </div>
-
-            <h1 className="font-adventure text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-stone-900 leading-[1.1] text-adventure-shadow">
-              Planifica tu Visita
-            </h1>
-
-            <p className="text-xl md:text-2xl text-stone-700 leading-relaxed font-semibold">
-              Toda la información sobre horarios, cuotas de acceso, recomendaciones y rutas para disfrutar una experiencia inolvidable en la selva del ZooMAT.
-            </p>
-          </div>
+    <div className="min-h-screen bg-[#f5f4ec] pb-14 text-[#202427]">
+      <div className="mx-auto max-w-7xl px-5 pt-5 sm:px-6">
+        <div className="mb-5 flex items-center gap-2 text-xs text-[#505956]">
+          <Link to="/" className="hover:text-[#285943]">{isEs ? "Inicio" : "Home"}</Link>
+          <span aria-hidden="true">/</span>
+          <span className="font-bold text-[#202427]">{isEs ? "Visita" : "Visit"}</span>
         </div>
 
-        {/* Rustic Wood Beam */}
-        <div className="wood-texture-bg h-5 sm:h-6 w-full border-t border-b-2 border-amber-950/80 shadow-md mt-10" />
-      </section>
-
-      {/* 2. Main Content Sections */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-12">
-        {/* Horarios */}
-        <section className="reveal-on-scroll bg-white rounded-3xl shadow-xl p-8 md:p-10 border-2 border-[#e2d5bd] hover:border-amber-600/30 transition-colors duration-300">
-          <div className="flex items-center gap-4 mb-8">
-            <div className="wood-texture-bg p-4 rounded-2xl text-amber-200 border-2 border-amber-600 shadow-md">
-              <Clock className="w-8 h-8" />
-            </div>
-            <div>
-              <h2 className="font-adventure text-3xl sm:text-4xl text-[#2b1810] tracking-wide">
-                Horarios de Apertura
-              </h2>
-              <p className="text-lg text-stone-600 font-medium">
-                Planifica tu tiempo para recorrer los 2.5 km de senderos con tranquilidad
-              </p>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {schedule.map((item, index) => (
-              <div
-                key={index}
-                className="interactive-card border-l-8 border-amber-600 bg-[#fcfaf5] p-6 rounded-r-3xl shadow-xs border border-amber-900/10 hover:-translate-y-1.5 hover:shadow-lg hover:border-amber-500 transition-all duration-300 ease-out will-change-transform"
-              >
-                <div className="font-adventure text-2xl text-[#2b1810]">{item.day}</div>
-                <div className="text-3xl sm:text-4xl text-amber-900 font-black mt-2 font-adventure">{item.hours}</div>
-                <div className="text-base text-stone-700 mt-2 font-bold">{item.note}</div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Precios */}
-        <section className="reveal-on-scroll bg-white rounded-3xl shadow-xl p-8 md:p-10 border-2 border-[#e2d5bd] hover:border-amber-600/30 transition-colors duration-300">
-          <div className="flex items-center gap-4 mb-8">
-            <div className="wood-texture-bg p-4 rounded-2xl text-amber-200 border-2 border-amber-600 shadow-md">
-              <Ticket className="w-8 h-8" />
-            </div>
-            <div>
-              <h2 className="font-adventure text-3xl sm:text-4xl text-[#2b1810] tracking-wide">
-                Cuotas de Recuperación
-              </h2>
-              <p className="text-lg text-stone-600 font-medium">
-                Cuotas oficiales destinadas a la manutención, atención médica y nutrición animal
-              </p>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {prices.map((item, index) => (
-              <div
-                key={index}
-                className="interactive-card bg-[#fcfaf5] rounded-3xl p-7 border-2 border-amber-900/15 shadow-sm hover:shadow-xl hover:border-amber-500 hover:-translate-y-2 transition-all duration-300 ease-out will-change-transform"
-              >
-                <div className="font-adventure text-xl text-stone-900 mb-1">{item.type}</div>
-                <div className="text-4xl sm:text-5xl font-black text-amber-900 mb-2 font-adventure">{item.price}</div>
-                <div className="text-base text-stone-700 font-semibold">{item.description}</div>
-              </div>
-            ))}
-          </div>
-          <div className="mt-8 bg-amber-50 border-l-8 border-amber-500 p-6 rounded-2xl border border-amber-300 shadow-xs hover:shadow-md transition-shadow duration-200">
-            <div className="flex items-start gap-4">
-              <CreditCard className="w-7 h-7 text-amber-800 mt-0.5 shrink-0" />
-              <div>
-                <p className="font-adventure text-xl text-[#2b1810]">Métodos de Pago</p>
-                <p className="text-base text-stone-800 font-medium">
-                  Aceptamos efectivo en taquillas y cobro con tarjetas bancarias de débito y crédito.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Ubicación y Cómo Llegar */}
-        <section className="reveal-on-scroll bg-white rounded-3xl shadow-xl p-8 md:p-10 border-2 border-[#e2d5bd] hover:border-amber-600/30 transition-colors duration-300">
-          <div className="flex items-center gap-4 mb-8">
-            <div className="wood-texture-bg p-4 rounded-2xl text-amber-200 border-2 border-amber-600 shadow-md">
-              <MapPin className="w-8 h-8" />
-            </div>
-            <div>
-              <h2 className="font-adventure text-3xl sm:text-4xl text-[#2b1810] tracking-wide">
-                Ubicación &amp; Cómo Llegar
-              </h2>
-              <p className="text-lg text-stone-600 font-medium">
-                Ubicado dentro de la Reserva Natural El Zapotal, al sur de Tuxtla Gutiérrez
-              </p>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <div className="space-y-6">
-              <div className="interactive-card bg-[#fcfaf5] p-6 rounded-2xl border-2 border-amber-900/10 hover:-translate-y-1 hover:shadow-md hover:border-amber-500/40 transition-all duration-200 will-change-transform">
-                <h3 className="font-adventure text-2xl text-[#2b1810] mb-2">Dirección Oficial</h3>
-                <p className="text-stone-800 text-lg font-medium leading-relaxed">
-                  Calzada Cerro Hueco S/N<br />
-                  Col. El Zapotal, C.P. 29094<br />
-                  Tuxtla Gutiérrez, Chiapas, México
-                </p>
-              </div>
-              <div className="interactive-card bg-[#fcfaf5] p-6 rounded-2xl border-2 border-amber-900/10 hover:-translate-y-1 hover:shadow-md hover:border-amber-500/40 transition-all duration-200 will-change-transform">
-                <h3 className="font-adventure text-xl text-[#2b1810] mb-2 flex items-center gap-3">
-                  <Car className="w-6 h-6 text-amber-700" />
-                  En Automóvil
-                </h3>
-                <p className="text-stone-800 text-base font-medium leading-relaxed">
-                  A solo 15 minutos del centro de la ciudad transitando por Calzada Cerro Hueco. Estacionamiento amplio y vigilado disponible.
-                </p>
-              </div>
-              <div className="interactive-card bg-[#fcfaf5] p-6 rounded-2xl border-2 border-amber-900/10 hover:-translate-y-1 hover:shadow-md hover:border-amber-500/40 transition-all duration-200 will-change-transform">
-                <h3 className="font-adventure text-xl text-[#2b1810] mb-2 flex items-center gap-3">
-                  <Bus className="w-6 h-6 text-amber-700" />
-                  En Colectivo / Transporte Público
-                </h3>
-                <p className="text-stone-800 text-base font-medium leading-relaxed">
-                  Ruta de transporte colectivo local hacia Cerro Hueco / El Zapotal con parada directa en la entrada principal del ZooMAT.
-                </p>
-              </div>
-            </div>
-
-            <div className="wood-texture-bg rounded-3xl p-8 text-amber-100 flex flex-col justify-between shadow-2xl border-4 border-amber-600 hover:border-amber-500 transition-colors duration-300">
-              <div>
-                <TreePine className="w-14 h-14 text-amber-400 mb-4" />
-                <h3 className="font-adventure text-3xl sm:text-4xl text-amber-200 mb-3 text-adventure-shadow">
-                  Reserva Natural El Zapotal
-                </h3>
-                <p className="text-amber-100/90 text-lg sm:text-xl leading-relaxed mb-6 font-medium">
-                  Más de 100 hectáreas de selva mediana subperennifolia protegida. Un verdadero pulmón verde donde conviven especies de fauna nativa en su hábitat original.
-                </p>
-              </div>
-              <a
-                href="https://www.google.com/maps/dir//Zool%C3%B3gico+Regional+Miguel+%C3%81lvarez+del+Toro,+Calz.+Cerro+Hueco+s%2Fn,+El+Zapotal,+29094+Tuxtla+Guti%C3%A9rrez,+Chis./"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 bg-amber-400 hover:bg-amber-300 text-stone-950 font-adventure text-lg px-8 py-4 rounded-2xl transition-all duration-200 shadow-xl hover:shadow-2xl hover:-translate-y-1 hover:scale-105 active:translate-y-0.5 active:scale-95 will-change-transform"
-              >
-                <Navigation className="w-5 h-5 text-stone-950" />
-                <span>Abrir Ruta en Google Maps GPS</span>
-              </a>
-            </div>
-          </div>
-        </section>
-
-        {/* Recomendaciones */}
-        <section className="reveal-on-scroll bg-white rounded-3xl shadow-xl p-8 md:p-10 border-2 border-[#e2d5bd] hover:border-amber-600/30 transition-colors duration-300">
-          <div className="flex items-center gap-4 mb-6">
-            <div className="wood-texture-bg p-3.5 rounded-2xl text-amber-200 border-2 border-amber-600 shadow-md">
-              <Info className="w-7 h-7" />
-            </div>
-            <h2 className="font-adventure text-3xl sm:text-4xl text-[#2b1810]">
-              Recomendaciones para tu Recorrido
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {recommendations.map((rec, index) => (
-              <div
-                key={index}
-                className="interactive-card flex items-start gap-3.5 bg-[#fcfaf5] p-5 rounded-2xl border border-amber-900/10 shadow-xs hover:-translate-y-1 hover:shadow-md hover:border-amber-400/50 hover:bg-[#fffdf7] transition-all duration-200 will-change-transform"
-              >
-                <div className="wood-texture-bg rounded-full p-1.5 mt-0.5 text-amber-200 flex-shrink-0">
-                  <div className="w-2 h-2 bg-amber-300 rounded-full" />
-                </div>
-                <p className="text-stone-800 text-base sm:text-lg font-medium">{rec}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Grupos y Escuelas */}
-        <section className="reveal-on-scroll bg-gradient-to-r from-[#2b1706] to-[#4a2e12] text-amber-100 rounded-3xl shadow-xl p-8 md:p-10 border-2 border-amber-600 hover:border-amber-500 transition-colors duration-300">
-          <div className="flex items-center gap-4 mb-6">
-            <Users className="w-8 h-8 text-amber-400" />
-            <h2 className="font-adventure text-3xl sm:text-4xl text-amber-200">
-              Visitas Escolares y Recorridos Guiados
-            </h2>
-          </div>
-          <p className="text-amber-100/90 text-lg sm:text-xl mb-6 leading-relaxed font-medium">
-            Ofrecemos talleres educativos interactivos y recorridos guiados por biólogos y educadores ambientales para escuelas y grupos organizados.
-          </p>
-          <div className="bg-black/30 rounded-2xl p-6 border border-amber-500/30">
-            <p className="font-adventure text-xl text-amber-300 mb-2">
-              Contacto para Reservaciones de Grupos:
+        <section className="grid overflow-hidden rounded-[7px] bg-white lg:grid-cols-[0.85fr_1.15fr]">
+          <div className="flex flex-col justify-center px-6 py-8 sm:px-10 sm:py-10">
+            <p className="mb-3 flex items-center gap-3 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#285943]">
+              <span className="h-px w-5 bg-[#c49a45]" />
+              {isEs ? "Visita el ZooMAT" : "Visit ZooMAT"}
             </p>
-            <p className="text-amber-100 text-base font-semibold">Teléfono: (961) 614-4700 ext. 123</p>
-            <p className="text-amber-100 text-base font-semibold">Correo: educacion@zoomat.chiapas.gob.mx</p>
+            <h1 className="font-adventure text-4xl font-extrabold leading-tight text-[#12372a] sm:text-5xl">
+              {isEs ? "Planea tu visita" : "Plan your visit"}
+            </h1>
+            <p className="mt-4 max-w-xl text-sm leading-7 text-[#505956]">
+              {isEs
+                ? "Consulta horarios, tarifas y recomendaciones para disfrutar una visita al ZooMAT en el corazón de la reserva El Zapotal."
+                : "Find opening hours, admission prices and tips for enjoying a visit to ZooMAT in the heart of El Zapotal Reserve."}
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3 text-xs font-semibold text-[#505956]">
+              <span className="inline-flex items-center gap-2"><MapPin className="h-4 w-4 text-[#285943]" />El Zapotal</span>
+              <span className="inline-flex items-center gap-2"><CalendarDays className="h-4 w-4 text-[#285943]" />{isEs ? "Martes a domingo" : "Tuesday to Sunday"}</span>
+            </div>
+          </div>
+          <div className="relative min-h-64 bg-[#edf0ee] lg:min-h-[330px]">
+            <img src={heroImage} alt={isEs ? "Fachada del ZooMAT" : "ZooMAT facade"} className="absolute inset-0 h-full w-full object-cover" />
+            <span className="absolute bottom-3 right-3 bg-[#202427]/90 px-3 py-2 text-[11px] text-white">
+              {isEs ? "Reserva El Zapotal · Chiapas" : "El Zapotal Reserve · Chiapas"}
+            </span>
           </div>
         </section>
 
-        {/* Aviso de Reglamento */}
-        <section className="reveal-on-scroll bg-amber-100/80 border-l-8 border-amber-600 rounded-2xl p-6 shadow-sm border border-amber-300 hover:shadow-md transition-shadow duration-200">
-          <div className="flex items-start gap-4">
-            <AlertCircle className="w-7 h-7 text-amber-800 shrink-0 mt-0.5" />
-            <div>
-              <h3 className="font-adventure text-2xl text-amber-950 mb-2">
-                Reglamento del Parque y Bienestar Animal
-              </h3>
-              <ul className="text-stone-800 space-y-2 text-base font-medium">
-                <li>• Prohibido estrictamente alimentar a los animales.</li>
-                <li>• Área 100% libre de humo y colillas de cigarro.</li>
-                <li>• No se permite el acceso con mascotas para salvaguardar la fauna nativa.</li>
-                <li>• Guarda silencio y respeta el descanso de las especies.</li>
-              </ul>
+        <section className="mt-6 grid items-start gap-5 lg:grid-cols-[0.85fr_1.15fr]">
+          <div className="rounded-[7px] bg-[#12372a] p-6 text-white sm:p-8">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-[#b2dec8]"><Clock3 className="h-5 w-5" /></span>
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#b2dec8]">{isEs ? "Horarios" : "Opening hours"}</p>
+                <h2 className="mt-1 text-xl font-extrabold">{isEs ? "Abierto al público" : "Open to visitors"}</h2>
+              </div>
+            </div>
+            <div className="mt-6 border-t border-white/20 pt-5">
+              <p className="text-sm font-bold">{isEs ? "Martes a domingo" : "Tuesday to Sunday"}</p>
+              <p className="mt-1 text-2xl font-extrabold">8:30 – 16:30</p>
+              <p className="mt-2 text-xs text-white/75">{isEs ? "Último acceso al parque: 15:30" : "Last park entry: 3:30 PM"}</p>
+            </div>
+            <div className="mt-5 border-t border-white/20 pt-5">
+              <p className="text-sm font-bold">{isEs ? "Lunes" : "Monday"}</p>
+              <p className="mt-1 text-lg font-bold">{isEs ? "Cerrado" : "Closed"}</p>
+              <p className="mt-2 text-xs text-white/75">{isEs ? "Mantenimiento y descanso de la fauna." : "Maintenance and rest for the animals."}</p>
             </div>
           </div>
+
+          <div className="rounded-[7px] border border-[#dedfd5] bg-white p-5 sm:p-7">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#285943]">{isEs ? "Precios de entrada" : "Admission prices"}</p>
+                <h2 className="mt-1 text-xl font-extrabold text-[#202427]">{isEs ? "Cuotas de acceso" : "Admission rates"}</h2>
+              </div>
+              <span className="text-xs text-[#505956]">{isEs ? "MXN por persona" : "MXN per person"}</span>
+            </div>
+            <div className="mt-4 divide-y divide-[#dedfd5]">
+              {admissionOptions.map((option, index) => (
+                <div key={option.label} className="flex items-center justify-between gap-3 py-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-[#202427]">{isEs ? option.label : ["Adults", "Children", "Students", "Older adults", "Under 3"][index]}</p>
+                    <p className="mt-0.5 text-xs text-[#505956]">{isEs ? option.description : ["Over 12 years", "Ages 3 to 12", "With valid student ID", "Over 60 years", "Free entry"][index]}</p>
+                  </div>
+                  <strong className="shrink-0 text-right text-sm text-[#12372a]">{option.price ? `$${option.price}` : (isEs ? "Gratis" : "Free")}</strong>
+                </div>
+              ))}
+            </div>
+            <p className="mt-3 flex items-start gap-2 text-[11px] leading-5 text-[#505956]">
+              <CreditCard className="mt-0.5 h-4 w-4 shrink-0 text-[#285943]" />
+              {isEs ? "Las tarifas están sujetas a cambios. Confirma los precios vigentes en taquilla." : "Rates may change. Please confirm current prices at the ticket counter."}
+            </p>
+          </div>
+        </section>
+
+        <section className="mt-12">
+          <div className="mb-5">
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#285943]">{isEs ? "Antes de llegar" : "Before you arrive"}</p>
+            <h2 className="mt-1 font-adventure text-2xl font-extrabold text-[#202427] sm:text-3xl">{isEs ? "Recomendaciones para tu recorrido" : "Tips for your visit"}</h2>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {visitTips.map((tip, index) => (
+              <div key={tip} className="flex gap-3 rounded-[6px] border border-[#dedfd5] bg-white p-4">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#285943]" />
+                <p className="text-xs leading-5 text-[#505956]">{isEs ? tip : [
+                  "Wear comfortable shoes for the trails.",
+                  "Bring water, sunscreen and insect repellent.",
+                  "Respect barriers and do not feed the animals.",
+                  "Avoid using flash when photographing wildlife.",
+                  "Keep the grounds clean and use the bins.",
+                  "A complete visit can take several hours.",
+                ][index]}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-12 grid gap-5 lg:grid-cols-[1.25fr_0.75fr]">
+          <div className="overflow-hidden rounded-[7px] border border-[#dedfd5] bg-white">
+            <div className="flex items-center justify-between gap-4 p-5 sm:px-6">
+              <div>
+                <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#285943]">{isEs ? "Ubicación" : "Location"}</p>
+                <h2 className="mt-1 text-xl font-extrabold">{isEs ? "Cómo llegar al ZooMAT" : "Getting to ZooMAT"}</h2>
+              </div>
+              <MapPin className="h-5 w-5 shrink-0 text-[#285943]" />
+            </div>
+            <GoogleMapsEmbed
+              title={isEs ? "Mapa de ubicación del ZooMAT" : "ZooMAT location map"}
+              className="h-64 w-full border-0 sm:h-80"
+              openMapLabel={isEs ? "Abrir mapa" : "Open map"}
+              unsupportedMessage={isEs ? "El mapa no se puede mostrar en este navegador." : "The map cannot be displayed in this browser."}
+            />
+          </div>
+
+          <div className="flex flex-col justify-between rounded-[7px] bg-[#e8eee5] p-6 sm:p-7">
+            <div>
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#285943]">{isEs ? "Reserva Natural" : "Nature reserve"}</p>
+              <h2 className="mt-2 text-2xl font-extrabold text-[#12372a]">El Zapotal</h2>
+              <p className="mt-3 text-sm leading-6 text-[#505956]">
+                {isEs
+                  ? "Calzada Cerro Hueco s/n, Col. El Zapotal, Tuxtla Gutiérrez, Chiapas."
+                  : "Cerro Hueco Road, El Zapotal, Tuxtla Gutiérrez, Chiapas."}
+              </p>
+              <div className="mt-5 space-y-3 border-t border-[#cbd4ca] pt-4 text-xs text-[#505956]">
+                <p className="flex items-start gap-2"><Car className="mt-0.5 h-4 w-4 shrink-0 text-[#285943]" />{isEs ? "Estacionamiento disponible en la entrada." : "Parking is available at the entrance."}</p>
+                <p className="flex items-start gap-2"><Bus className="mt-0.5 h-4 w-4 shrink-0 text-[#285943]" />{isEs ? "Consulta rutas de transporte público hacia Cerro Hueco." : "Check public transport routes to Cerro Hueco."}</p>
+              </div>
+            </div>
+            <a href={ZOOMAT_DIRECTIONS_URL} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center justify-center gap-2 rounded-[5px] bg-[#285943] px-4 py-3 text-xs font-bold text-white hover:bg-[#12372a]">
+              {isEs ? "Abrir indicaciones" : "Open directions"} <ArrowRight className="h-4 w-4" />
+            </a>
+          </div>
+        </section>
+
+        <section className="mt-5 flex flex-col gap-4 rounded-[7px] border border-[#dedfd5] bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+          <div className="flex gap-3">
+            <Users className="mt-1 h-5 w-5 shrink-0 text-[#285943]" />
+            <div>
+              <h2 className="font-bold">{isEs ? "Visitas escolares y recorridos guiados" : "School visits and guided tours"}</h2>
+              <p className="mt-1 max-w-2xl text-xs leading-5 text-[#505956]">
+                {isEs ? "Consulta disponibilidad para talleres educativos y recorridos de grupos organizados." : "Ask about availability for educational workshops and organized group tours."}
+              </p>
+            </div>
+          </div>
+          <Link to="/contacto" className="inline-flex shrink-0 items-center gap-2 text-xs font-bold text-[#285943] underline underline-offset-4">
+            {isEs ? "Contactar al equipo" : "Contact the team"} <ArrowRight className="h-4 w-4" />
+          </Link>
         </section>
       </div>
     </div>

@@ -15,33 +15,89 @@ const assertAdminKey = (req, res, next) => {
   next();
 };
 
+const LOCAL_TZ = 'America/Mexico_City';
+const localTs = (col) => `(${col}::timestamptz AT TIME ZONE '${LOCAL_TZ}')`;
+
+const PERIOD_BOUNDS = {
+  dia: `DATE_TRUNC('day', NOW() AT TIME ZONE '${LOCAL_TZ}')`,
+  semana: `DATE_TRUNC('day', NOW() AT TIME ZONE '${LOCAL_TZ}') - INTERVAL '6 days'`,
+  mes: `DATE_TRUNC('month', NOW() AT TIME ZONE '${LOCAL_TZ}')`,
+  año: `DATE_TRUNC('year', NOW() AT TIME ZONE '${LOCAL_TZ}')`,
+};
+
+function resolvePeriodKey(periodKey, periodDays) {
+  const normalized = String(periodKey || '').trim().toLowerCase();
+  if (normalized === 'dia' || normalized === 'day') return 'dia';
+  if (normalized === 'semana' || normalized === 'week') return 'semana';
+  if (normalized === 'mes' || normalized === 'month') return 'mes';
+  if (normalized === 'año' || normalized === 'ano' || normalized === 'year') return 'año';
+
+  const days = Number(periodDays);
+  if (days === 1) return 'dia';
+  if (days === 7) return 'semana';
+  if (days === 30) return 'mes';
+  return 'año';
+}
+
+function hashRequestMeta(req) {
+  const secret = env.jwtSecret || 'zoomat';
+  const ipHash = crypto
+    .createHash('sha256')
+    .update((req.ip || 'unknown') + secret)
+    .digest('hex');
+
+  const userAgentHash = crypto
+    .createHash('sha256')
+    .update((req.header('user-agent') || 'unknown') + secret)
+    .digest('hex');
+
+  return { ipHash, userAgentHash };
+}
+
+// POST register a general site visit
+router.post('/site-visit', async (req, res, next) => {
+  try {
+    const visitorId = typeof req.body?.visitorId === 'string' ? req.body.visitorId.slice(0, 100) : null;
+    const visitPath = typeof req.body?.path === 'string' ? req.body.path.slice(0, 255) : '/';
+    const { ipHash, userAgentHash } = hashRequestMeta(req);
+
+    await query(
+      `INSERT INTO site_visits (visitor_id, path, ip_hash, user_agent_hash)
+       VALUES ($1, $2, $3, $4)`,
+      [visitorId, visitPath, ipHash, userAgentHash]
+    );
+
+    res.status(201).json({ message: 'Site visit recorded successfully' });
+  } catch (error) {
+    next(error);
+  }
+});
+
 // POST register a species visit
 router.post('/:speciesId/visit', async (req, res, next) => {
   try {
-    const { speciesId } = req.params;
+    const speciesId = Number(req.params.speciesId);
+    if (!Number.isInteger(speciesId) || speciesId <= 0) {
+      return res.status(400).json({ message: 'Invalid speciesId' });
+    }
+
     const {
-      visitorId,
+      visitorId = null,
       language = 'es',
       durationSeconds = 0,
       accessedVia = 'direct',
-    } = req.body;
+    } = req.body || {};
 
-    // Hash IP and user agent for privacy
-    const ipHash = crypto
-      .createHash('sha256')
-      .update((req.ip || 'unknown') + process.env.JWT_SECRET)
-      .digest('hex');
-
-    const userAgentHash = crypto
-      .createHash('sha256')
-      .update((req.header('user-agent') || 'unknown') + process.env.JWT_SECRET)
-      .digest('hex');
+    const cleanVia = accessedVia === 'qr' ? 'qr' : accessedVia === 'catalog' ? 'catalog' : 'direct';
+    const cleanLang = language === 'en' ? 'en' : 'es';
+    const cleanDuration = Number.isFinite(Number(durationSeconds)) ? Math.max(0, Math.round(Number(durationSeconds))) : 0;
+    const { ipHash, userAgentHash } = hashRequestMeta(req);
 
     await query(
       `INSERT INTO species_visits
        (species_id, visitor_id, visitor_language, duration_seconds, accessed_via, ip_hash, user_agent_hash)
        VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-      [speciesId, visitorId, language, durationSeconds, accessedVia, ipHash, userAgentHash]
+      [speciesId, visitorId, cleanLang, cleanDuration, cleanVia, ipHash, userAgentHash]
     );
 
     res.status(201).json({ message: 'Visit recorded successfully' });
@@ -166,47 +222,94 @@ router.get('/:speciesId/analytics', verifyToken, async (req, res, next) => {
 // GET analytics for all species (admin only)
 router.get('/all/summary', verifyToken, async (req, res, next) => {
   try {
-    const period = Number(req.query.period || 365);
-    const days = Number.isFinite(period) && period > 0 ? Math.min(period, 3650) : 365;
+    const activePeriodKey = resolvePeriodKey(req.query.periodKey, req.query.period);
+    const activeBound = PERIOD_BOUNDS[activePeriodKey];
+    const svTs = localTs('sv.timestamp');
+    const visitTs = localTs('timestamp');
+
     const result = await query(
       `SELECT
         s.id,
         s.name,
         COUNT(sv.id) as total_visits,
+        COUNT(sv.id) FILTER (WHERE sv.accessed_via = 'qr') as qr_scans,
         COUNT(DISTINCT sv.ip_hash) as unique_visitors,
         AVG(sv.duration_seconds)::INTEGER as avg_duration
        FROM species s
        LEFT JOIN species_visits sv ON s.id = sv.species_id
-         AND sv.timestamp >= NOW() - ($1::INTEGER * INTERVAL '1 day')
+         AND ${svTs} >= ${activeBound}
        GROUP BY s.id, s.name
-       ORDER BY total_visits DESC`
-      , [days]
+       ORDER BY qr_scans DESC, total_visits DESC`
     );
 
     const summary = result.rows.map(row => ({
       speciesId: row.id,
       speciesName: row.name,
-      totalVisits: parseInt(row.total_visits),
-      uniqueVisitors: parseInt(row.unique_visitors),
+      qrScans: parseInt(row.qr_scans, 10) || 0,
+      totalVisits: parseInt(row.total_visits, 10) || 0,
+      uniqueVisitors: parseInt(row.unique_visitors, 10) || 0,
       averageDuration: row.avg_duration || 0,
     }));
 
-    // Get overall visits across all species/site in period
-    const overallResult = await query(
+    const speciesTotalsResult = await query(
       `SELECT
-        COUNT(*) as total_visits,
-        COUNT(DISTINCT ip_hash) as unique_visitors
-       FROM species_visits
-       WHERE timestamp >= NOW() - ($1::INTEGER * INTERVAL '1 day')`,
-      [days]
+        COUNT(*) FILTER (WHERE accessed_via = 'qr' AND ${visitTs} >= ${PERIOD_BOUNDS.dia}) as qr_dia,
+        COUNT(*) FILTER (WHERE accessed_via = 'qr' AND ${visitTs} >= ${PERIOD_BOUNDS.semana}) as qr_semana,
+        COUNT(*) FILTER (WHERE accessed_via = 'qr' AND ${visitTs} >= ${PERIOD_BOUNDS.mes}) as qr_mes,
+        COUNT(*) FILTER (WHERE accessed_via = 'qr' AND ${visitTs} >= ${PERIOD_BOUNDS.año}) as qr_anio,
+        COUNT(*) FILTER (WHERE ${visitTs} >= ${PERIOD_BOUNDS.dia}) as visits_dia,
+        COUNT(*) FILTER (WHERE ${visitTs} >= ${PERIOD_BOUNDS.semana}) as visits_semana,
+        COUNT(*) FILTER (WHERE ${visitTs} >= ${PERIOD_BOUNDS.mes}) as visits_mes,
+        COUNT(*) FILTER (WHERE ${visitTs} >= ${PERIOD_BOUNDS.año}) as visits_anio,
+        COUNT(DISTINCT ip_hash) FILTER (WHERE ${visitTs} >= ${activeBound}) as unique_visitors
+       FROM species_visits`
     );
-    const totalSiteVisits = parseInt(overallResult.rows[0]?.total_visits || 0);
-    const totalUniqueVisitors = parseInt(overallResult.rows[0]?.unique_visitors || 0);
+
+    const siteTotalsResult = await query(
+      `SELECT
+        COUNT(*) FILTER (WHERE ${visitTs} >= ${PERIOD_BOUNDS.dia}) as site_dia,
+        COUNT(*) FILTER (WHERE ${visitTs} >= ${PERIOD_BOUNDS.semana}) as site_semana,
+        COUNT(*) FILTER (WHERE ${visitTs} >= ${PERIOD_BOUNDS.mes}) as site_mes,
+        COUNT(*) FILTER (WHERE ${visitTs} >= ${PERIOD_BOUNDS.año}) as site_anio
+       FROM site_visits`
+    );
+
+    const spRow = speciesTotalsResult.rows[0] || {};
+    const siteRow = siteTotalsResult.rows[0] || {};
+
+    const periodTotals = {
+      dia: {
+        qrScans: parseInt(spRow.qr_dia, 10) || 0,
+        siteVisits: parseInt(siteRow.site_dia, 10) || 0,
+        speciesVisits: parseInt(spRow.visits_dia, 10) || 0,
+      },
+      semana: {
+        qrScans: parseInt(spRow.qr_semana, 10) || 0,
+        siteVisits: parseInt(siteRow.site_semana, 10) || 0,
+        speciesVisits: parseInt(spRow.visits_semana, 10) || 0,
+      },
+      mes: {
+        qrScans: parseInt(spRow.qr_mes, 10) || 0,
+        siteVisits: parseInt(siteRow.site_mes, 10) || 0,
+        speciesVisits: parseInt(spRow.visits_mes, 10) || 0,
+      },
+      año: {
+        qrScans: parseInt(spRow.qr_anio, 10) || 0,
+        siteVisits: parseInt(siteRow.site_anio, 10) || 0,
+        speciesVisits: parseInt(spRow.visits_anio, 10) || 0,
+      },
+    };
+
+    const activeTotals = periodTotals[activePeriodKey];
 
     res.json({
+      periodKey: activePeriodKey,
       summary,
-      totalVisits: totalSiteVisits,
-      totalUniqueVisitors,
+      totalQrScans: activeTotals.qrScans,
+      totalVisits: activeTotals.siteVisits,
+      totalSpeciesVisits: activeTotals.speciesVisits,
+      totalUniqueVisitors: parseInt(spRow.unique_visitors, 10) || 0,
+      periodTotals,
       generatedAt: new Date().toISOString(),
     });
   } catch (error) {

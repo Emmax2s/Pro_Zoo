@@ -10,9 +10,11 @@ const resources = {
       nav: {
         home: "Inicio",
         animals: "Especies",
-        visit: "Planear Visita",
+        visit: "Visita",
+        legacy: "Legado",
         map: "Mapa",
         contact: "Contacto",
+        language: "Idioma",
         admin: "Admin",
         procedures: "Trámites",
         government: "Gobierno",
@@ -150,7 +152,10 @@ const resources = {
         declara: "Declara Chiapas",
         contactUs: "Contáctanos",
         address: "Calzada Cerro Hueco S/N, Col. El Zapotal, Tuxtla Gutiérrez, Chiapas, C. P. 29094.",
-        phone: "Conmutador: 961 543 88 90 Ext. 1001"
+        phone: "Conmutador: 961 543 88 90 Ext. 1001",
+        visitZoo: "Visita el ZooMAT",
+        backToTop: "Volver arriba",
+        demoVersion: "Versión de demostración"
       }
     }
   },
@@ -160,9 +165,11 @@ const resources = {
       nav: {
         home: "Home",
         animals: "Animals",
-        visit: "Plan Visit",
+        visit: "Visit",
+        legacy: "Legacy",
         map: "Map",
         contact: "Contact",
+        language: "Language",
         admin: "Admin",
         procedures: "Procedures",
         government: "Government",
@@ -300,7 +307,10 @@ const resources = {
         declara: "Declara Chiapas",
         contactUs: "Contact us",
         address: "Cerro Hueco Road S/N, El Zapotal, Tuxtla Gutiérrez, ZIP 29094.",
-        phone: "Switchboard: 961 543 88 90 Ext. 1001"
+        phone: "Switchboard: 961 543 88 90 Ext. 1001",
+        visitZoo: "Visit ZooMAT",
+        backToTop: "Back to top",
+        demoVersion: "Demo version"
       }
     }
   }

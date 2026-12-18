@@ -12,8 +12,11 @@ import {
   DEFAULT_SEXENIO_INFO 
 } from "../services/documentStore";
 import { DocumentModal } from "../components/ui/DocumentModal";
+import { useZoo } from "../context/ZooContext";
 
 export function AboutUs() {
+  const { currentLang } = useZoo();
+  const isEs = currentLang === "es";
   const [sexenio, setSexenio] = useState<SexenioInfo>(loadSexenioInfo());
   const [documents, setDocuments] = useState<InstitutionalDocument[]>(loadStoredDocuments());
   const [selectedDoc, setSelectedDoc] = useState<InstitutionalDocument | null>(null);
@@ -54,15 +57,37 @@ export function AboutUs() {
   const codigoEticaDoc = getDoc("qs-codigo-etica-pdf");
 
   return (
-    <div className="bg-[#f8f9fa] min-h-screen py-8 md:py-12 font-sans text-stone-800">
+    <div className="min-h-screen bg-[#f5f4ec] py-6 font-sans text-[#202427] sm:py-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* Breadcrumb de navegación institucional */}
-        <div className="mb-6 flex items-center gap-2 text-xs text-stone-500 uppercase tracking-wider font-semibold">
-          <Link to="/" className="hover:text-[#731c34] transition-colors">Inicio</Link>
-          <ChevronRight className="w-3.5 h-3.5" />
-          <span className="text-[#731c34]">Quienes somos</span>
-        </div>
+        <section id="historia-zoomat" className="py-10 sm:py-14">
+          <div className="mb-6">
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#285943]">{isEs ? "El legado continúa" : "The legacy continues"}</p>
+            <h2 className="mt-2 font-adventure text-2xl font-extrabold text-[#202427] sm:text-3xl">
+              {isEs ? "Una historia de conservación" : "A history of conservation"}
+            </h2>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {(isEs ? [
+              ["1942", "Una misión que comienza", "El compromiso con la fauna silvestre de Chiapas guía la labor del ZooMAT."],
+              ["Historia natural", "Conocer para proteger", "El museo y el trabajo científico acercan a la comunidad a la riqueza natural del estado."],
+              ["El Zapotal", "Un entorno para la fauna", "El zoológico se integra a la reserva natural y a sus paisajes de selva."],
+              ["Hoy", "Un legado vivo", "Conservación, investigación y educación ambiental mantienen vigente esta misión."],
+            ] : [
+              ["1942", "A mission begins", "A commitment to Chiapas wildlife guides ZooMAT's work."],
+              ["Natural history", "Knowledge for protection", "The museum and scientific work connect the community with the state's natural wealth."],
+              ["El Zapotal", "A home for wildlife", "The zoo becomes part of the nature reserve and its forest landscapes."],
+              ["Today", "A living legacy", "Conservation, research and environmental education carry this mission forward."],
+            ]).map(([period, title, description]) => (
+              <article key={period} className="relative border-t-2 border-[#c49a45] bg-white px-4 pb-5 pt-4">
+                <span className="absolute -top-[7px] left-4 h-3 w-3 rounded-full border-2 border-[#c49a45] bg-[#f5f4ec]" />
+                <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#285943]">{period}</span>
+                <h3 className="mt-2 text-base font-extrabold text-[#202427]">{title}</h3>
+                <p className="mt-2 text-xs leading-5 text-[#505956]">{description}</p>
+              </article>
+            ))}
+          </div>
+        </section>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           

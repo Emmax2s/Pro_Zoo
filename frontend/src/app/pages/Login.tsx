@@ -109,13 +109,10 @@ export function Login() {
             <span>{busy ? "Entrando..." : "Entrar al Panel"}</span>
           </button>
 
-          <div className="flex items-center justify-between pt-2 text-xs font-bold border-t border-[#e8dcc8]">
+          <div className="flex items-center pt-2 text-xs font-bold border-t border-[#e8dcc8]">
             <Link to="/" className="inline-flex items-center gap-1.5 text-stone-600 hover:text-[#2b1810]">
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Volver al sitio</span>
-            </Link>
-            <Link to="/recuperar-cuenta" className="text-emerald-800 hover:underline">
-              ¿Olvidaste tu contraseña?
             </Link>
           </div>
         </form>

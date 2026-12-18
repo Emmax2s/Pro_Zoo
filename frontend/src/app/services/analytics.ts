@@ -57,16 +57,26 @@ function saveStoredData(data: AnalyticsStorage) {
 export function recordGeneralVisit() {
   if (typeof window === "undefined") return;
   try {
-    const sessionKey = "zoomat_visit_" + new Date().toISOString().slice(0, 10);
+    const localDay = new Date().toLocaleDateString("en-CA");
+    const sessionKey = `zoomat_visit_${localDay}`;
     const alreadyCounted = sessionStorage.getItem(sessionKey);
-    const data = getStoredData();
 
     if (!alreadyCounted) {
       sessionStorage.setItem(sessionKey, "true");
+      const data = getStoredData();
       data.totalVisitors += 1;
       saveStoredData(data);
-    }
 
+      fetch(`${API_BASE_URL}/api/analytics/site-visit`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          path: window.location.pathname || "/",
+        }),
+      }).catch(() => {
+        // Backend may be offline in dev, ignore
+      });
+    }
   } catch (e) {
     console.warn("Unable to record general visit:", e);
   }
@@ -95,20 +105,18 @@ export function recordSpeciesVisit(
     saveStoredData(data);
   }
 
-  // Also notify backend if configured
-  if (API_BASE_URL) {
-    fetch(`${API_BASE_URL}/api/analytics/${encodeURIComponent(speciesId)}/visit`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        language,
-        accessedVia,
-        durationSeconds: 15,
-      }),
-    }).catch(() => {
-      // Backend may be offline in dev, ignore
-    });
-  }
+  // Notify backend
+  fetch(`${API_BASE_URL}/api/analytics/${encodeURIComponent(speciesId)}/visit`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      language,
+      accessedVia,
+      durationSeconds: 15,
+    }),
+  }).catch(() => {
+    // Backend may be offline in dev, ignore
+  });
 }
 
 /**

@@ -9,7 +9,7 @@ version: "3.9"
 #   - postgres    → PostgreSQL (Pro_Zoo) en puerto 5432
 #   - mysql       → MySQL (Chatbot) en puerto 3306
 #   - chromadb    → ChromaDB (Chatbot RAG) en puerto 8000
-#   - ollama      → LLM Llama 3.1 en puerto 11434
+#   - ollama      → LLM (llama3.2:3b por defecto) en puerto 11434
 # ============================================================
 
 services:
@@ -137,6 +137,9 @@ services:
       # Ollama (contenedor interno)
       OLLAMA_HOST: ollama
       OLLAMA_PORT: 11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
+      OLLAMA_NUM_CTX: ${OLLAMA_NUM_CTX:-4096}
+      OLLAMA_TIMEOUT: ${OLLAMA_TIMEOUT:-150}
       # Flask
       CHATBOT_PORT: 8000
       FLASK_ENV: production
@@ -155,18 +158,18 @@ services:
       - chroma_db_local:/app/chroma_db_zoomat
 
   # ─────────────────────────────────────────
-  # 6. LLM — Ollama (Llama 3.1)
+  # 6. LLM — Ollama (llama3.2:3b por defecto)
   # ─────────────────────────────────────────
   ollama:
     image: ollama/ollama:latest
     container_name: prozoo_ollama
     restart: unless-stopped
     ports:
-      - "11434:11434"
+      - "11435:11434"
     volumes:
       - ollama_data:/root/.ollama
-    # Descarga automática del modelo llama3.1 al arrancar por primera vez
-    entrypoint: ["/bin/sh", "-c", "ollama serve & sleep 5 && ollama pull llama3.1 && wait"]
+    # Descarga automática del modelo ligero al arrancar por primera vez
+    entrypoint: ["/bin/sh", "-c", "ollama serve & sleep 5 && ollama pull ${OLLAMA_MODEL:-llama3.2:3b} && wait"]
     # ── GPU opcional ──────────────────────────────────────────────────────────
     # Si tu servidor tiene GPU NVIDIA, descomenta estas líneas para aceleración:
     # deploy:
@@ -222,6 +225,6 @@ volumes:
   mysql_data:
   chroma_data:
   uploads_data:
-  ollama_data:          # Modelos LLM descargados (llama3.1 pesa ~4 GB)
+  ollama_data:          # Modelos LLM descargados (llama3.2:3b pesa ~2.0 GB)
   chroma_db_local:      # ChromaDB procesada desde documentos_zoomat/
   scheduler_logs:       # Logs de cada ejecución de ingesta semanal

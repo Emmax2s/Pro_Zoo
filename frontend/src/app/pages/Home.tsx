@@ -230,8 +230,8 @@ export function Home() {
 
   return (
     <div className="bg-[#f5f4ec] text-[#202427]">
-      <section className="grid min-h-[500px] bg-[#f5f4ec] lg:min-h-[590px] lg:grid-cols-[1.08fr_0.92fr]">
-        <div className="flex items-center justify-center px-6 py-12 sm:px-10 lg:order-2 lg:px-12 lg:py-16 xl:px-16">
+      <section className="grid min-h-[500px] bg-[#f5f4ec] lg:min-h-[590px] lg:grid-cols-[0.92fr_1.08fr]">
+        <div className="flex items-center justify-center px-6 py-12 sm:px-10 lg:order-1 lg:px-12 lg:py-16 xl:px-16">
           <div className="mx-auto w-full max-w-xl">
             <p className="mb-5 flex items-center gap-3 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#285943]">
               <span className="h-px w-5 bg-[#c49a45]" />
@@ -266,7 +266,7 @@ export function Home() {
             </nav>
           </div>
         </div>
-        <div className="relative min-h-[320px] overflow-hidden bg-[#334a3e] sm:min-h-[440px] lg:order-1 lg:min-h-0">
+        <div className="relative min-h-[320px] overflow-hidden bg-[#334a3e] sm:min-h-[440px] lg:order-2 lg:min-h-0">
           <HeroCarousel
             fallbackImage={featuredAnimal?.image || ""}
             caption={featuredAnimal ? `${featuredAnimal.name} · ${featuredAnimal.scientificName}` : ""}
